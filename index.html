@@ -2713,9 +2713,28 @@ function refreshCollectionLinkPicker() {
   picker._allLinks = allLinks;
 }
 
+let _importingCol = false;
 async function importSelectedFilms() {
-  const toImport = currentFilmography.filter(item => item.selected);
-  if (!toImport.length) { alert('Aucun film sélectionné.'); return; }
+  if (_importingCol) return;
+  const rawSelected = currentFilmography.filter(item => item.selected);
+  if (!rawSelected.length) { alert('Aucun film sélectionné.'); return; }
+
+  // Dédupliquer la sélection par ID TMDB
+  const seenIds = new Set();
+  const toImport = rawSelected.filter(item => {
+    const id = item.movie && item.movie.id;
+    if (!id || seenIds.has(id)) return false;
+    seenIds.add(id);
+    return true;
+  });
+
+  const btn = document.getElementById('importSelectedFilmsBtn');
+  _importingCol = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Import en cours...'; }
+
+  // Vider immédiatement la sélection pour empêcher tout double import
+  currentFilmography = [];
+  document.getElementById('filmography-list').innerHTML = '';
 
   const picker   = document.getElementById('collection-link-picker');
   const allLinks = picker._allLinks || getLinks();
@@ -2726,46 +2745,61 @@ async function importSelectedFilms() {
     chosenLink   = allLinks[idx] || allLinks[0];
   }
 
-  let imported = 0;
-  ss('loading', `Import 0/${toImport.length}...`);
-  for (const item of toImport) {
-    const movie   = item.movie;
-    const quality = item.quality;
-    const poster  = movie._anilist ? (movie._poster_url || '') : (movie.poster_path ? `https://image.tmdb.org/t/p/w342${movie.poster_path}` : '');
-    let runtime   = 0;
-    try {
-      const d    = await fetch(`https://api.themoviedb.org/3/movie/${movie.id}?api_key=${TK}`);
-      const data = await d.json();
-      runtime = data.runtime || 0;
-    } catch(e) {}
-    const sharedLinks = chosenLink ? [{ name: chosenLink.name || 'Regarder', url: chosenLink.url }] : [];
-    const newMovie = {
-      title:        movie.title,
-      link:         chosenLink ? chosenLink.url : '',
-      links:        sharedLinks,
-      quality,
-      poster,
-      release_date: movie.release_date || '',
-      popularity:   movie.popularity   || 0,
-      vote_average: movie.vote_average || 0,
-      tags:         [],
-      runtime,
-      tmdb_id:      movie.id,
-      media_type:   'movie',
-      person_role:  '',
-      person_id:    meta.tmdb_id || null,
-      person_name:  document.getElementById('ititle').value.trim() || ''
-    };
-    await addM(newMovie);
-    imported++;
-    ss('loading', `Import ${imported}/${toImport.length}...`);
+  let imported = 0, skipped = 0;
+  try {
+    ss('loading', `Import 0/${toImport.length}...`);
+    for (const item of toImport) {
+      const movie   = item.movie;
+      const quality = item.quality;
+      const linkUrl = chosenLink ? chosenLink.url : '';
+
+      // Éviter d'ajouter un doublon exact (même tmdb_id + qualité + lien)
+      const alreadyExists = movies.some(ex =>
+        ex.tmdb_id === movie.id &&
+        (ex.quality || '1l') === quality &&
+        (ex.link || '') === linkUrl
+      );
+      if (alreadyExists) { skipped++; continue; }
+
+      const poster  = movie._anilist ? (movie._poster_url || '') : (movie.poster_path ? `https://image.tmdb.org/t/p/w342${movie.poster_path}` : '');
+      let runtime   = 0;
+      if (!movie._anilist) {
+        try {
+          const d    = await fetch(`https://api.themoviedb.org/3/movie/${movie.id}?api_key=${TK}`);
+          const data = await d.json();
+          runtime = data.runtime || 0;
+        } catch(e) {}
+      }
+      const sharedLinks = chosenLink ? [{ name: chosenLink.name || 'Regarder', url: chosenLink.url }] : [];
+      const newMovie = {
+        title:        movie.title,
+        link:         linkUrl,
+        links:        sharedLinks,
+        quality,
+        poster,
+        release_date: movie.release_date || '',
+        popularity:   movie.popularity   || 0,
+        vote_average: movie.vote_average || 0,
+        tags:         [],
+        runtime,
+        tmdb_id:      movie.id,
+        media_type:   'movie',
+        person_role:  meta.person_role || '',
+        person_id:    meta.tmdb_id || null,
+        person_name:  document.getElementById('ititle').value.trim() || ''
+      };
+      await addM(newMovie);
+      imported++;
+      ss('loading', `Import ${imported}/${toImport.length}...`);
+    }
+    ss('ok', `${imported} film(s) importé(s) !`);
+    alert(`✅ ${imported} film(s) importé(s).${skipped ? ` (${skipped} doublon(s) ignoré(s))` : ''}${chosenLink ? ' Lien "' + (chosenLink.name || chosenLink.url) + '" attaché à chacun.' : ''}`);
+    document.getElementById('status').textContent = '';
+    render();
+  } finally {
+    _importingCol = false;
+    if (btn) { btn.disabled = false; btn.textContent = '⬇ Importer les films sélectionnés'; }
   }
-  ss('ok', `${imported} film(s) importé(s) !`);
-  alert(`✅ ${imported} film(s) importé(s).${chosenLink ? ' Lien "' + escapeHtml(chosenLink.name || chosenLink.url) + '" attaché à chacun.' : ''}`);
-  currentFilmography = [];
-  document.getElementById('filmography-list').innerHTML = '';
-  document.getElementById('status').textContent = '';
-  render();
 }
 
 // ══════════════════════════════════════════════════
@@ -2960,9 +2994,28 @@ function renderSagaFilmographyList() {
   });
 }
 
+let _importingSaga = false;
 async function importSelectedSagaFilms() {
-  const toImport = currentSagaFilmography.filter(item => item.selected);
-  if (!toImport.length) { alert('Aucun film sélectionné.'); return; }
+  if (_importingSaga) return;
+  const rawSelected = currentSagaFilmography.filter(item => item.selected);
+  if (!rawSelected.length) { alert('Aucun film sélectionné.'); return; }
+
+  // Dédupliquer la sélection par ID
+  const seenIds = new Set();
+  const toImport = rawSelected.filter(item => {
+    const id = item.movie && item.movie.id;
+    if (!id || seenIds.has(id)) return false;
+    seenIds.add(id);
+    return true;
+  });
+
+  const btn = document.getElementById('importSelectedSagaFilmsBtn');
+  _importingSaga = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Import en cours...'; }
+
+  // Vider immédiatement la sélection pour empêcher tout double import
+  currentSagaFilmography = [];
+  document.getElementById('saga-filmography-list').innerHTML = '';
 
   const picker   = document.getElementById('saga-link-picker');
   const allLinks = picker._allLinks || getLinks();
@@ -2973,46 +3026,62 @@ async function importSelectedSagaFilms() {
     chosenLink   = allLinks[idx] || allLinks[0];
   }
 
-  let imported = 0;
-  ss('loading', `Import 0/${toImport.length}...`);
-  for (const item of toImport) {
-    const movie   = item.movie;
-    const quality = item.quality;
-    const poster  = movie.poster_path ? `https://image.tmdb.org/t/p/w342${movie.poster_path}` : '';
-    let runtime   = 0;
-    try {
-      const d    = await fetch(`https://api.themoviedb.org/3/movie/${movie.id}?api_key=${TK}`);
-      const data = await d.json();
-      runtime = data.runtime || 0;
-    } catch(e) {}
-    const sharedLinks = chosenLink ? [{ name: chosenLink.name || 'Regarder', url: chosenLink.url }] : [];
-    const newMovie = {
-      title:        movie.title,
-      link:         chosenLink ? chosenLink.url : '',
-      links:        sharedLinks,
-      quality,
-      poster,
-      release_date: movie.release_date || '',
-      popularity:   movie.popularity   || 0,
-      vote_average: movie.vote_average || 0,
-      tags:         [],
-      runtime,
-      tmdb_id:      movie.id,
-      media_type:   'movie',
-      person_role:  '',
-      person_id:    meta.tmdb_id || null,
-      person_name:  document.getElementById('ititle').value.trim() || ''
-    };
-    await addM(newMovie);
-    imported++;
-    ss('loading', `Import ${imported}/${toImport.length}...`);
+  let imported = 0, skipped = 0;
+  try {
+    ss('loading', `Import 0/${toImport.length}...`);
+    for (const item of toImport) {
+      const movie   = item.movie;
+      const quality = item.quality;
+      const linkUrl = chosenLink ? chosenLink.url : '';
+
+      // Éviter d'ajouter un doublon exact (même tmdb_id + qualité + lien)
+      const alreadyExists = movies.some(ex =>
+        ex.tmdb_id === movie.id &&
+        (ex.quality || '1l') === quality &&
+        (ex.link || '') === linkUrl
+      );
+      if (alreadyExists) { skipped++; continue; }
+
+      const poster  = movie._anilist ? (movie._poster_url || '') : (movie.poster_path ? `https://image.tmdb.org/t/p/w342${movie.poster_path}` : '');
+      let runtime   = 0;
+      if (!movie._anilist) {
+        try {
+          const d    = await fetch(`https://api.themoviedb.org/3/movie/${movie.id}?api_key=${TK}`);
+          const data = await d.json();
+          runtime = data.runtime || 0;
+        } catch(e) {}
+      }
+      const sharedLinks = chosenLink ? [{ name: chosenLink.name || 'Regarder', url: chosenLink.url }] : [];
+      const newMovie = {
+        title:        movie.title,
+        link:         linkUrl,
+        links:        sharedLinks,
+        quality,
+        poster,
+        release_date: movie.release_date || '',
+        popularity:   movie.popularity   || 0,
+        vote_average: movie.vote_average || 0,
+        tags:         movie._anilist ? ['Anime'] : [],
+        runtime,
+        tmdb_id:      movie._anilist ? null : movie.id,
+        anilist_id:   movie._anilist ? movie.id : null,
+        media_type:   'movie',
+        person_role:  '',
+        saga_id:      meta.tmdb_id || null,
+        saga_name:    document.getElementById('ititle').value.trim() || ''
+      };
+      await addM(newMovie);
+      imported++;
+      ss('loading', `Import ${imported}/${toImport.length}...`);
+    }
+    ss('ok', `${imported} film(s) importé(s) !`);
+    alert(`✅ ${imported} film(s) importé(s).${skipped ? ` (${skipped} doublon(s) ignoré(s))` : ''}`);
+    document.getElementById('status').textContent = '';
+    render();
+  } finally {
+    _importingSaga = false;
+    if (btn) { btn.disabled = false; btn.textContent = '⬇ Importer les films sélectionnés'; }
   }
-  ss('ok', `${imported} film(s) importé(s) !`);
-  alert(`✅ ${imported} film(s) importé(s).`);
-  currentSagaFilmography = [];
-  document.getElementById('saga-filmography-list').innerHTML = '';
-  document.getElementById('status').textContent = '';
-  render();
 }
 
 function rebindSagaButtons() {
@@ -3079,7 +3148,11 @@ async function startEnrich() {
         : 'https://api.themoviedb.org/3/movie/' + m.tmdb_id + '/credits?api_key=' + TK + '&language=en-US';
       const credData = await (await fetch(credEndpoint)).json();
 
-      const cast = (credData.cast || []).slice(0, 5).map(p => ({ id: p.id, name: p.name, role: 'Acting', popularity: p.popularity || 0 }));
+      const isAnimMovie = (m.tags || []).some(t => t.toLowerCase() === 'animation');
+      const cast = isAnimMovie ? [] : (credData.cast || [])
+        .filter(p => !/\((voice|voix)\)/i.test(p.character || ''))
+        .slice(0, 5)
+        .map(p => ({ id: p.id, name: p.name, role: 'Acting', character: p.character || '', popularity: p.popularity || 0 }));
       const directors = (credData.crew || []).filter(p => p.job === 'Director').slice(0, 2).map(p => ({ id: p.id, name: p.name, role: 'Directing', popularity: p.popularity || 0 }));
       const credits = [...cast, ...directors];
 
@@ -3241,19 +3314,45 @@ function buildSmartCollections() {
   const directorMap = {};
   const universeMap = {};
 
+  // Recenser toutes les sagas et collections TMDB pour éviter qu'elles polluent l'onglet Collections
+  const sagaIdSet = new Set();
+  const sagaNameSet = new Set();
+  movies.forEach(s => {
+    if (s.media_type === 'saga') {
+      if (s.tmdb_id) sagaIdSet.add(String(s.tmdb_id));
+      if (s.title) sagaNameSet.add(s.title.toLowerCase().trim());
+    }
+    if (s._tmdb_collection) {
+      if (s._tmdb_collection.id) sagaIdSet.add(String(s._tmdb_collection.id));
+      if (s._tmdb_collection.name) sagaNameSet.add(s._tmdb_collection.name.toLowerCase().trim());
+    }
+  });
+
   // --- Regroupement par acteurs/réalisateurs (via person_id, person_name ou _credits) ---
   movies.forEach((m) => {
     if (m.media_type !== 'movie' && m.media_type !== 'tv') return;
+    const isAnimation = (m.tags || []).some(t => t.toLowerCase() === 'animation');
 
-    // Ancienne méthode (fiche Collection)
+    // Ancienne méthode (fiche Collection) — ignorer si c'est une saga
     if (m.person_id || m.person_name) {
-      const key = m.person_id ? String(m.person_id) : m.person_name.toLowerCase().trim();
-      const name = m.person_name || key;
-      const role = (m.person_role || '').toLowerCase();
-      const isDirector = role.includes('directing') || role.includes('réalisa');
-      const target = isDirector ? directorMap : actorMap;
-      if (!target[key]) target[key] = { id: key, name, films: [], poster: null };
-      target[key].films.push(m);
+      const pIdStr = m.person_id ? String(m.person_id) : '';
+      const pNameLow = (m.person_name || '').toLowerCase().trim();
+      const isSagaEntry = (pIdStr && sagaIdSet.has(pIdStr))
+        || (pNameLow && sagaNameSet.has(pNameLow))
+        || /\b(collection|saga)\b/i.test(pNameLow);
+
+      if (!isSagaEntry) {
+        const key = pIdStr || pNameLow;
+        const name = m.person_name || key;
+        const role = (m.person_role || '').toLowerCase();
+        const isDirector = role.includes('directing') || role.includes('réalisa');
+        const isVoiceRole = role.includes('voice') || role.includes('doublage');
+        if (!isVoiceRole && (isDirector || !isAnimation)) {
+          const target = isDirector ? directorMap : actorMap;
+          if (!target[key]) target[key] = { id: key, name, films: [], poster: null };
+          if (!target[key].films.includes(m)) target[key].films.push(m);
+        }
+      }
     }
 
     // Méthode TMDB (_credits)
@@ -3262,9 +3361,11 @@ function buildSmartCollections() {
         const key = String(credit.id);
         const name = credit.name;
         const isDirector = (credit.role || '').toLowerCase().includes('directing');
+        const isVoice = /\((voice|voix)\)/i.test(credit.character || '') || (!isDirector && isAnimation);
+        if (isVoice) return;
         const target = isDirector ? directorMap : actorMap;
         if (!target[key]) target[key] = { id: key, name, films: [], poster: null };
-        target[key].films.push(m);
+        if (!target[key].films.includes(m)) target[key].films.push(m);
       });
     }
   });
@@ -3279,13 +3380,13 @@ function buildSmartCollections() {
     if (target[key]) target[key].poster = m.poster || null;
   });
 
-  // Récupérer les photos depuis _person_photos déjà stocké sur les films (pas d'appel API)
+  // Récupérer les photos depuis _person_photos déjà stocké sur les films (uniquement si la personne est dans _credits du film)
   [actorMap, directorMap].forEach(map => {
     Object.values(map).forEach(g => {
       if (g.poster) return;
-      // Chercher dans tous les films du groupe
       for (const film of g.films) {
-        if (film._person_photos && film._person_photos[String(g.id)]) {
+        const inCredits = (film._credits || []).some(c => String(c.id) === String(g.id));
+        if (inCredits && film._person_photos && film._person_photos[String(g.id)]) {
           g.poster = film._person_photos[String(g.id)];
           break;
         }
@@ -3296,10 +3397,11 @@ function buildSmartCollections() {
   // --- Regroupement par sagas (fiches Saga) ---
   movies.forEach((m) => {
     if (m.media_type !== 'movie' && m.media_type !== 'tv') return;
-    if (!m.person_id) return;
-    const saga = movies.find(s => s.media_type === 'saga' && s.tmdb_id && String(s.tmdb_id) === String(m.person_id));
+    const sid = m.saga_id || m.person_id;
+    if (!sid) return;
+    const saga = movies.find(s => s.media_type === 'saga' && s.tmdb_id && String(s.tmdb_id) === String(sid));
     if (!saga) return;
-    const key = 'saga_' + String(m.person_id);
+    const key = 'saga_' + String(sid);
     if (!universeMap[key]) universeMap[key] = { name: '⚡ ' + saga.title, films: [], poster: saga.poster || null };
     if (!universeMap[key].films.includes(m)) universeMap[key].films.push(m);
   });
