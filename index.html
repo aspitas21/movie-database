@@ -2780,7 +2780,7 @@ async function importSelectedFilms() {
         release_date: movie.release_date || '',
         popularity:   movie.popularity   || 0,
         vote_average: movie.vote_average || 0,
-        tags:         [],
+        tags:         (Array.isArray(movie.genre_ids) && movie.genre_ids.includes(16)) ? ['Animation'] : [],
         runtime,
         tmdb_id:      movie.id,
         media_type:   'movie',
@@ -3061,7 +3061,7 @@ async function importSelectedSagaFilms() {
         release_date: movie.release_date || '',
         popularity:   movie.popularity   || 0,
         vote_average: movie.vote_average || 0,
-        tags:         movie._anilist ? ['Anime'] : [],
+        tags:         movie._anilist ? ['Anime'] : ((Array.isArray(movie.genre_ids) && movie.genre_ids.includes(16)) ? ['Animation'] : []),
         runtime,
         tmdb_id:      movie._anilist ? null : movie.id,
         anilist_id:   movie._anilist ? movie.id : null,
@@ -3103,6 +3103,16 @@ function rebindSagaButtons() {
 // ══════════════════════════════════════════════════
 let scActiveTab = 'actors';
   
+function isAnimationEntry(m) {
+  if (!m) return false;
+  if (m.anilist_id || m._anilist) return true;
+  if (Array.isArray(m.genre_ids) && m.genre_ids.includes(16)) return true;
+  return (m.tags || []).some(t => {
+    const low = String(t).toLowerCase().trim();
+    return low === 'animation' || low === 'anime' || low === '16';
+  });
+}
+
 // ══════════════════════════════════════════════════
 //  ENRICHISSEMENT TMDB (casting + réalisateur)
 // ══════════════════════════════════════════════════
@@ -3115,7 +3125,7 @@ async function startEnrich() {
   const toEnrich = movies.filter(m =>
     (m.media_type === 'movie' || m.media_type === 'tv') &&
     m.tmdb_id &&
-    (!m._credits || !m._credits.length || !m._person_photos || Object.keys(m._person_photos || {}).length === 0 || !m._tmdb_collection && !m._enriched)
+    (!m._credits || !m._credits.length || !m._person_photos || Object.keys(m._person_photos || {}).length === 0 || !m.tags || !m.tags.length || (!m._tmdb_collection && !m._enriched))
   );
 
   const bar    = document.getElementById('enrich-bar');
@@ -3148,7 +3158,7 @@ async function startEnrich() {
         : 'https://api.themoviedb.org/3/movie/' + m.tmdb_id + '/credits?api_key=' + TK + '&language=en-US';
       const credData = await (await fetch(credEndpoint)).json();
 
-      const isAnimMovie = (m.tags || []).some(t => t.toLowerCase() === 'animation');
+      const isAnimMovie = isAnimationEntry(m);
       const cast = isAnimMovie ? [] : (credData.cast || [])
         .filter(p => !/\((voice|voix)\)/i.test(p.character || ''))
         .slice(0, 5)
@@ -3167,6 +3177,15 @@ async function startEnrich() {
           ? 'https://api.themoviedb.org/3/tv/' + m.tmdb_id + '?api_key=' + TK + '&language=en-US'
           : 'https://api.themoviedb.org/3/movie/' + m.tmdb_id + '?api_key=' + TK + '&language=en-US';
         const detailData = await (await fetch(detailEndpoint)).json();
+        if (Array.isArray(detailData.genres) && detailData.genres.length) {
+          if (!Array.isArray(m.tags) || !m.tags.length) {
+            m.tags = detailData.genres.map(g => g.name).filter(Boolean);
+          }
+          if (detailData.genres.some(g => g.id === 16 || String(g.name).toLowerCase() === 'animation')) {
+            if (!m.tags.some(t => String(t).toLowerCase() === 'animation')) m.tags.push('Animation');
+            credits.splice(0, credits.length, ...directors);
+          }
+        }
         if (detailData.belongs_to_collection) {
           _tmdb_collection = {
             id:     detailData.belongs_to_collection.id,
@@ -3217,7 +3236,7 @@ async function startEnrich() {
         } catch(e) {}
       }
 
-      const updated = { ...m, _enriched: true, _credits: credits, _tmdb_collection, _person_photos };
+      const updated = { ...m, tags: m.tags || [], _enriched: true, _credits: credits, _tmdb_collection, _person_photos };
       await updM(idx, updated);
 
     } catch(e) { /* erreur silencieuse */ }
@@ -3331,7 +3350,7 @@ function buildSmartCollections() {
   // --- Regroupement par acteurs/réalisateurs (via person_id, person_name ou _credits) ---
   movies.forEach((m) => {
     if (m.media_type !== 'movie' && m.media_type !== 'tv') return;
-    const isAnimation = (m.tags || []).some(t => t.toLowerCase() === 'animation');
+    const isAnimation = isAnimationEntry(m);
 
     // Ancienne méthode (fiche Collection) — ignorer si c'est une saga
     if (m.person_id || m.person_name) {
@@ -3361,7 +3380,9 @@ function buildSmartCollections() {
         const key = String(credit.id);
         const name = credit.name;
         const isDirector = (credit.role || '').toLowerCase().includes('directing');
-        const isVoice = /\((voice|voix)\)/i.test(credit.character || '') || (!isDirector && isAnimation);
+        // Si film d'animation (ID 16 / Animation / Anime), on ignore tout son casting d'acteurs
+        if (!isDirector && isAnimation) return;
+        const isVoice = /\((voice|voix)\)/i.test(credit.character || '');
         if (isVoice) return;
         const target = isDirector ? directorMap : actorMap;
         if (!target[key]) target[key] = { id: key, name, films: [], poster: null };
@@ -3730,7 +3751,7 @@ async function importFilmo() {
     const poster = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : '';
     let runtime  = 0;
     try { const d = await (await fetch(`https://api.themoviedb.org/3/movie/${m.id}?api_key=${TK}`)).json(); runtime = d.runtime||0; } catch(e) {}
-    const obj = { title: m.title, link:'', links:[], quality: qual, poster, release_date: m.release_date||'', popularity: m.popularity||0, vote_average: m.vote_average||0, tags:[], runtime, tmdb_id: m.id, media_type:'movie', person_role:'' };
+    const obj = { title: m.title, link:'', links:[], quality: qual, poster, release_date: m.release_date||'', popularity: m.popularity||0, vote_average: m.vote_average||0, tags: (Array.isArray(m.genre_ids) && m.genre_ids.includes(16)) ? ['Animation'] : [], runtime, tmdb_id: m.id, media_type:'movie', person_role:'' };
     await addM(obj);
     done++;
     ss('loading', `Import ${done}/${sel.length}...`);
