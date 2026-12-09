@@ -1139,15 +1139,15 @@ header {
 .sc-pc-wrap .collection-section-title { font-size: 1.15rem; font-weight: 700; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; color: #fff; }
 .sc-pc-wrap .collection-section-title:first-child { margin-top: 6px; }
 .sc-pc-wrap .collection-section-title span.count { font-size: 0.85rem; font-weight: 500; color: #9ca3af; }
-.sc-pc-wrap .grid-major { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 32px; }
+.sc-pc-wrap .grid-major { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-bottom: 32px; }
 .sc-pc-wrap .grid-minor { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 1200px) {
-  .sc-pc-wrap .grid-major { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sc-pc-wrap .grid-major { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sc-pc-wrap .grid-minor { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .sc-pc-wrap { padding: 0 1rem 1.5rem; }
-  .sc-pc-wrap .grid-major { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sc-pc-wrap .grid-major { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .sc-pc-wrap .grid-minor { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 }
 .sc-pc-wrap .person-card { background: #16181d; border-radius: 10px; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease; cursor: pointer; display: flex; flex-direction: column; }
@@ -1156,7 +1156,7 @@ header {
 .sc-pc-wrap .person-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sc-pc-wrap .person-poster-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; opacity: 0.35; }
 .sc-pc-wrap .completion-badge { position: absolute; top: 8px; right: 8px; background: rgba(10, 12, 16, 0.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); color: #fff; font-weight: 600; border-radius: 6px; padding: 3px 7px; font-size: 0.78rem; border: 1px solid rgba(255, 255, 255, 0.12); }
-.sc-pc-wrap .grid-major .completion-badge { font-size: 0.85rem; padding: 4px 9px; border-color: rgba(59, 130, 246, 0.5); }
+.sc-pc-wrap .grid-major .completion-badge { font-size: 0.78rem; padding: 3px 7px; border-color: rgba(16, 185, 129, 0.55); white-space: nowrap; }
 .sc-pc-wrap .grid-minor .completion-badge { font-size: 0.68rem; padding: 2px 5px; top: 5px; right: 5px; }
 .sc-pc-wrap .progress-track { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: rgba(255, 255, 255, 0.18); }
 .sc-pc-wrap .grid-major .progress-track { height: 5px; }
@@ -1165,10 +1165,10 @@ header {
 .sc-pc-wrap .person-info { padding: 10px 12px; }
 .sc-pc-wrap .grid-minor .person-info { padding: 7px 8px; }
 .sc-pc-wrap .person-name { font-weight: 600; color: #f3f4f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sc-pc-wrap .grid-major .person-name { font-size: 1rem; }
+.sc-pc-wrap .grid-major .person-name { font-size: 0.92rem; }
 .sc-pc-wrap .grid-minor .person-name { font-size: 0.8rem; }
 .sc-pc-wrap .person-sub { color: #9ca3af; margin-top: 2px; }
-.sc-pc-wrap .grid-major .person-sub { font-size: 0.82rem; }
+.sc-pc-wrap .grid-major .person-sub { font-size: 0.78rem; }
 .sc-pc-wrap .grid-minor .person-sub { font-size: 0.7rem; }
 .sc-pc-loading { font-size: 0.75rem; color: #9ca3af; margin: 4px 0 0; }
 
@@ -2207,7 +2207,7 @@ function openDetail(e, idx) {
   const links = rawLinks;
   const linksHtml = links.length
     ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">`
-      + links.map(l => `<a class="dbtn watch" href="${l.url}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(l.name || 'Ouvrir le lien')}</a>`).join('')
+      + links.map(l => `<a class="dbtn watch" href="${safeUrl(l.url)}" target="_blank" rel="noopener noreferrer">▶ ${escapeHtml(l.name || 'Ouvrir le lien')}</a>`).join('')
       + `</div>`
     : `<span class="no-link">Aucun lien ajouté</span>`;
 
@@ -2271,14 +2271,14 @@ function openRandom() {
     <div style="width:115px;margin:0 auto 1.2rem;border-radius:11px;overflow:hidden;box-shadow:0 22px 52px rgba(0,0,0,0.7)">
       ${m.poster ? `<img src="${m.poster}" style="width:100%;display:block">` : `<div style="height:172px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:32px">🎬</div>`}
     </div>
-    <div class="random-title">${m.title}</div>
+    <div class="random-title">${escapeHtml(m.title)}</div>
     <div class="random-meta">${meta2}</div>
-    ${m.tags && m.tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:1rem">${m.tags.map(t => `<span class="gpill">${t}</span>`).join('')}</div>` : ''}
+    ${m.tags && m.tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:1rem">${m.tags.map(t => `<span class="gpill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
     <div style="margin-top:0.75rem;display:flex;gap:7px;justify-content:center;flex-wrap:wrap">
       <button class="btn-reroll" onclick="openRandom()">🎲 Autre</button>
-      ${lbUrl ? `<a class="dbtn lb" href="${lbUrl}" target="_blank">🎞 Letterboxd</a>` : ''}
-      <a class="dbtn alloc" href="${allocUrl}" target="_blank">🎬 Allociné</a>
-      ${links.length ? `<a class="dbtn watch" href="${links[0].url}" target="_blank">▶ Regarder</a>` : ''}
+      ${lbUrl ? `<a class="dbtn lb" href="${safeUrl(lbUrl)}" target="_blank" rel="noopener noreferrer">🎞 Letterboxd</a>` : ''}
+      <a class="dbtn alloc" href="${allocUrl}" target="_blank" rel="noopener noreferrer">🎬 Allociné</a>
+      ${links.length ? `<a class="dbtn watch" href="${safeUrl(links[0].url)}" target="_blank" rel="noopener noreferrer">▶ Regarder</a>` : ''}
     </div>
     <div style="margin-top:1rem"><button class="btn-cancel" onclick="closeRnd()">Fermer</button></div>`;
   document.getElementById('rmod').classList.add('open');
@@ -2803,7 +2803,7 @@ function renderFilmographyList() {
 
     const info = document.createElement('div');
     info.className = 'filmo-item-info';
-    info.innerHTML = `<div class="filmo-item-title">${movie.title}</div><div class="filmo-item-year">${movie.release_date ? movie.release_date.slice(0,4) : 'N/A'}</div>`;
+    info.innerHTML = `<div class="filmo-item-title">${escapeHtml(movie.title)}</div><div class="filmo-item-year">${movie.release_date ? movie.release_date.slice(0,4) : 'N/A'}</div>`;
 
     const qualWrap = document.createElement('div');
     qualWrap.className = 'filmo-item-quality';
@@ -3121,7 +3121,7 @@ function renderSagaFilmographyList() {
 
     const info = document.createElement('div');
     info.className = 'filmo-item-info';
-    info.innerHTML = `<div class="filmo-item-title">${movie.title}</div><div class="filmo-item-year">${movie.release_date ? movie.release_date.slice(0,4) : 'N/A'}</div>`;
+    info.innerHTML = `<div class="filmo-item-title">${escapeHtml(movie.title)}</div><div class="filmo-item-year">${movie.release_date ? movie.release_date.slice(0,4) : 'N/A'}</div>`;
 
     const qualWrap = document.createElement('div');
     qualWrap.className = 'filmo-item-quality';
@@ -3389,7 +3389,8 @@ async function startEnrich() {
       }
 
       const updated = { ...m, tags: m.tags || [], _enriched: true, _credits: credits, _tmdb_collection, _person_photos };
-      await updM(idx, updated);
+      // Sauvegarde silencieuse (sans re-render de toute la grille à chaque film)
+      if (idx >= 0 && await updMSilent(idx, updated)) movies[idx] = updated;
 
     } catch(e) { /* erreur silencieuse */ }
 
@@ -3439,6 +3440,7 @@ async function startEnrich() {
   detail.textContent  = '✅ ' + done + ' film(s) enrichi(s) !';
   status.textContent  = 'Terminé';
   enrichRunning = false;
+  render();
   buildSmartCollections();
 }
   
@@ -3794,10 +3796,14 @@ function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") 
       const pct = total > 0 ? Math.round((owned / total) * 100) : 0;
       return { ...p, owned, total, pct };
     })
-    .sort((a, b) => b.pct - a.pct || b.owned - a.owned);
+    // Tri par nombre de films possédés, puis par % en cas d'égalité
+    .sort((a, b) => b.owned - a.owned || b.pct - a.pct || a.name.localeCompare(b.name));
 
-  const majorList = enriched.filter(p => p.totalKnown && p.pct >= 50);
-  const minorList = enriched.filter(p => !(p.totalKnown && p.pct >= 50));
+  // Section +50 % : uniquement les personnes avec plus de 5 films à leur actif (filmo TMDB)
+  const MIN_FILMOGRAPHY = 5;
+  const isMajor = p => p.totalKnown && p.total > MIN_FILMOGRAPHY && p.pct >= 50;
+  const majorList = enriched.filter(isMajor);
+  const minorList = enriched.filter(p => !isMajor(p));
   const pendingCount = enriched.filter(p => !p.totalKnown).length;
 
   const esc = v => escapeHtml(String(v == null ? '' : v));
@@ -4192,7 +4198,8 @@ async function updM(idx, m) {
   const id = movies[idx]._id;
   ss('loading', 'Mise à jour...');
   try {
-    const r = await fetch(`${SU}/rest/v1/movies?id=eq.${id}`, { method:'PATCH', headers:{...H,'Prefer':'return=representation'}, body: JSON.stringify({ data: m }) });
+    const payload = { ...m }; delete payload._id;
+    const r = await fetch(`${SU}/rest/v1/movies?id=eq.${id}`, { method:'PATCH', headers:{...H,'Prefer':'return=representation'}, body: JSON.stringify({ data: payload }) });
     if (!r.ok) throw new Error();
     m._id = id; movies[idx] = m;
     ss('ok', 'Synchronisé');
@@ -4224,8 +4231,13 @@ document.getElementById('links-container').addEventListener('input', () => {
 
 // ── Boot ─────────────────────
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m =>
+  return String(str == null ? '' : str).replace(/[&<>"']/g, m =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+// N'autorise que les liens http(s) / magnet dans les href (bloque javascript:, data:…)
+function safeUrl(url) {
+  const u = String(url || '').trim();
+  return /^(https?:|magnet:)/i.test(u) ? escapeHtml(u) : '#';
 }
 // ══════════════════════════════════════════════════
 //  ADMIN MODE
@@ -4400,16 +4412,31 @@ async function syncPopularity() {
 
 async function updMSilent(idx, m) {
   const id = m._id || (movies[idx] && movies[idx]._id);
-  if (!id) return;
+  if (!id) return false;
   try {
     const payload = { ...m };
     delete payload._id;
-    await fetch(`${SU}/rest/v1/movies?id=eq.${id}`, {
+    const r = await fetch(`${SU}/rest/v1/movies?id=eq.${id}`, {
       method: 'PATCH',
       headers: { ...H, Prefer: 'return=minimal' },
       body: JSON.stringify({ data: payload })
     });
-  } catch(e) {}
+    if (!r.ok) { console.warn('updMSilent: Supabase ' + r.status, m.title); return false; }
+    return true;
+  } catch(e) { console.warn('updMSilent: réseau', m.title, e); return false; }
+}
+
+// Suppression côté serveur vérifiée : ne retire le film en local QUE si Supabase confirme
+async function deleteMovieRemote(m) {
+  if (m && m._id) {
+    try {
+      const r = await fetch(`${SU}/rest/v1/movies?id=eq.${m._id}`, { method: 'DELETE', headers: H });
+      if (!r.ok) { console.warn('Suppression refusée (' + r.status + ')', m.title); return false; }
+    } catch (e) { console.warn('Suppression : erreur réseau', m.title, e); return false; }
+  }
+  const idx = movies.indexOf(m);
+  if (idx >= 0) movies.splice(idx, 1);
+  return true;
 }
 
 load();
@@ -4597,11 +4624,34 @@ function updateActiveGenreBar() {
 // ══════════════════════════════════════════════════
 let _deadMoviesList = [];
 
+function movieHasUrl(m, url) {
+  url = (url || '').trim();
+  if (!url) return false;
+  return (m.link || '').trim() === url || (m.links || []).some(l => l && (l.url || '').trim() === url);
+}
+
+// Retrouve LE film concerné : par id Supabase, sinon par le lien mort lui-même
+// (le titre seul ne suffit pas : plusieurs versions d'un même film peuvent coexister)
+function findDeadMovie(item) {
+  if (item.id) {
+    const byId = movies.find(m => m._id === item.id);
+    if (byId) return byId;
+  }
+  const withUrl = movies.filter(m => movieHasUrl(m, item.dead_url));
+  if (withUrl.length === 1) return withUrl[0];
+  if (withUrl.length > 1) {
+    const exact = withUrl.filter(m => (item.tmdb_id && m.tmdb_id === item.tmdb_id) || m.title === item.title);
+    if (exact.length === 1) return exact[0];
+  }
+  return null;
+}
+
 function editDeadMovie(idxInDeadList) {
   const item = _deadMoviesList[idxInDeadList];
   if (!item) return;
   document.getElementById('dead-links-modal').style.display = 'none';
-  const idx = movies.findIndex(m => (item.id && m._id === item.id) || (item.tmdb_id && m.tmdb_id === item.tmdb_id) || m.title === item.title);
+  const found = findDeadMovie(item);
+  const idx = found ? movies.indexOf(found) : -1;
   if (idx >= 0) {
     openEdit(null, idx);
   } else {
@@ -4627,12 +4677,7 @@ async function cleanOrDeleteMovieLink(m, targetUrl) {
 
   if (remainingLinks.length === 0) {
     // Plus aucun lien valide -> on supprime complètement la fiche du film de Supabase
-    if (m._id) {
-      await fetch(`${SU}/rest/v1/movies?id=eq.${m._id}`, { method: 'DELETE', headers: H });
-    }
-    const idx = movies.indexOf(m);
-    if (idx >= 0) movies.splice(idx, 1);
-    return 'deleted_movie';
+    return (await deleteMovieRemote(m)) ? 'deleted_movie' : 'error';
   } else {
     // Il reste au moins un autre lien valide -> on garde le film et on met à jour ses liens
     const updatedMovie = {
@@ -4641,10 +4686,9 @@ async function cleanOrDeleteMovieLink(m, targetUrl) {
       links: remainingLinks
     };
     const idx = movies.indexOf(m);
-    if (idx >= 0) {
-      movies[idx] = updatedMovie;
-      await updMSilent(idx, updatedMovie);
-    }
+    if (idx < 0) return 'error';
+    if (!(await updMSilent(idx, updatedMovie))) return 'error';
+    movies[idx] = updatedMovie;
     return 'kept_movie';
   }
 }
@@ -4660,7 +4704,7 @@ async function removeSpecificDeadLink(idxInDeadList, btnEl) {
     return hasInMain || hasInArr;
   });
 
-  const singleMovie = movies.find(m => (item.id && m._id === item.id) || (item.tmdb_id && m.tmdb_id === item.tmdb_id) || m.title === item.title);
+  const singleMovie = findDeadMovie(item);
   if (!singleMovie && matchingMovies.length === 0) {
     alert("Ce lien ou ce film a déjà été supprimé !");
     return;
@@ -4675,6 +4719,7 @@ async function removeSpecificDeadLink(idxInDeadList, btnEl) {
       "• Annuler : Traiter uniquement \"" + item.title + "\"."
     );
     if (cleanAll) moviesToProcess = matchingMovies;
+    else if (!singleMovie) { alert("Impossible d'identifier avec certitude \"" + item.title + "\" parmi ces films. Utilise ✎ Remplacer pour le modifier à la main."); return; }
     else if (!confirm("Supprimer le lien expiré de \"" + item.title + "\" (et supprimer sa fiche s'il n'a aucun autre lien) ?")) return;
   } else {
     if (!confirm("Supprimer le lien expiré de \"" + item.title + "\" ?\n(Si ce film n'a aucun autre lien, sa fiche sera supprimée du site)")) return;
@@ -4683,12 +4728,19 @@ async function removeSpecificDeadLink(idxInDeadList, btnEl) {
   btnEl.textContent = "⏳...";
   btnEl.disabled = true;
 
+  let failed = 0;
   for (const m of moviesToProcess) {
     if (!m) continue;
-    await cleanOrDeleteMovieLink(m, targetUrl);
+    if ((await cleanOrDeleteMovieLink(m, targetUrl)) === 'error') failed++;
   }
 
   render();
+  if (failed) {
+    btnEl.textContent = "⚠️ Erreur";
+    btnEl.disabled = false;
+    alert(`⚠️ ${failed} film(s) n'ont pas pu être mis à jour sur Supabase. Rien n'a été retiré pour eux, réessaie.`);
+    return;
+  }
 
   if (moviesToProcess.length > 1) {
     document.querySelectorAll('[data-dead-url="' + CSS.escape(targetUrl) + '"]').forEach(row => {
@@ -4734,6 +4786,7 @@ async function removeAllDeadLinks(btnEl) {
   const deadUrls = [...new Set(_deadMoviesList.map(m => (m.dead_url || '').trim()).filter(Boolean))];
   let deletedMoviesCount = 0;
   let keptMoviesCount = 0;
+  let errorCount = 0;
 
   for (const targetUrl of deadUrls) {
     const matchingMovies = movies.filter(m => {
@@ -4745,14 +4798,15 @@ async function removeAllDeadLinks(btnEl) {
     for (const m of matchingMovies) {
       const res = await cleanOrDeleteMovieLink(m, targetUrl);
       if (res === 'deleted_movie') deletedMoviesCount++;
-      else keptMoviesCount++;
+      else if (res === 'kept_movie') keptMoviesCount++;
+      else errorCount++;
     }
   }
 
   render();
   document.getElementById('dead-links-widget').style.display = 'none';
   document.getElementById('dead-links-modal').style.display = 'none';
-  alert(`✅ Nettoyage terminé !\n• ${deletedMoviesCount} fiche(s) de film supprimée(s) (aucun autre lien)\n• ${keptMoviesCount} fiche(s) conservée(s) (avaient un autre lien valide)`);
+  alert(`✅ Nettoyage terminé !\n• ${deletedMoviesCount} fiche(s) de film supprimée(s) (aucun autre lien)\n• ${keptMoviesCount} fiche(s) conservée(s) (avaient un autre lien valide)` + (errorCount ? `\n⚠️ ${errorCount} échec(s) Supabase : ces films n'ont pas été modifiés.` : ''));
 }
 
 fetch('./dead_links.json?t=' + Date.now())
@@ -4772,7 +4826,7 @@ fetch('./dead_links.json?t=' + Date.now())
           <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
             ${escapeHtml(m.title)} <span style="background:rgba(255,255,255,0.08); font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px;">${m.quality || ''}</span>
           </div>
-          <a href="${m.dead_url}" target="_blank" style="color:#f87171; font-size:11px; word-break:break-all; display:block; margin-top:2px;">${m.dead_url}</a>
+          <a href="${safeUrl(m.dead_url)}" target="_blank" rel="noopener noreferrer" style="color:#f87171; font-size:11px; word-break:break-all; display:block; margin-top:2px;">${escapeHtml(m.dead_url)}</a>
           <div style="color:#5e5e90; font-size:10px; margin-top:2px;">${escapeHtml(m.reason)}</div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
@@ -4883,18 +4937,16 @@ async function deleteAllTrueDupes(btnEl) {
   btnEl.textContent = "⏳ Suppression...";
   btnEl.disabled = true;
 
+  let ok = 0, failed = 0;
   for (const item of _trueDupesToDelete) {
     const m = item.duplicate;
-    if (m && m._id) {
-      await fetch(`${SU}/rest/v1/movies?id=eq.${m._id}`, { method: 'DELETE', headers: H });
-    }
-    const idx = movies.indexOf(m);
-    if (idx >= 0) movies.splice(idx, 1);
+    if (!m) continue;
+    if (await deleteMovieRemote(m)) ok++; else failed++;
   }
 
   render();
   document.getElementById('dupes-modal').style.display = 'none';
-  alert(`✅ ${_trueDupesToDelete.length} doublon(s) supprimé(s) avec succès !`);
+  alert(`✅ ${ok} doublon(s) supprimé(s).` + (failed ? `\n⚠️ ${failed} suppression(s) refusée(s) par Supabase (doublons conservés).` : ''));
 }
 
 // ── Ergonomic Keyboard Shortcuts ──────────────────
