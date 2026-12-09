@@ -610,6 +610,104 @@ header {
 }
 .rt-badge { font-size: 9.5px; font-weight: 700; color: #ff6b4a; margin-left: 3px; }
 
+
+/* Horizontal Letterboxd List Banner */
+.lbd-list-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0.95rem 1.75rem 0;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(0, 210, 70, 0.12) 0%, rgba(0, 224, 166, 0.05) 55%, rgba(17, 19, 26, 0.85) 100%);
+  border: 1px solid rgba(0, 210, 70, 0.28);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(0, 224, 166, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+.lbd-list-banner:hover {
+  transform: translateY(-1px);
+  border-color: rgba(0, 210, 70, 0.5);
+  background: linear-gradient(90deg, rgba(0, 210, 70, 0.18) 0%, rgba(0, 224, 166, 0.08) 55%, rgba(22, 25, 35, 0.92) 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 210, 70, 0.14);
+}
+.lbd-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.lbd-banner-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(7, 8, 11, 0.65);
+  border: 1px solid rgba(0, 210, 70, 0.22);
+  flex-shrink: 0;
+}
+.lbd-banner-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+}
+.lbd-banner-dots span:nth-child(1) { background: #ff8000; }
+.lbd-banner-dots span:nth-child(2) { background: #00e054; box-shadow: 0 0 8px rgba(0, 224, 84, 0.6); }
+.lbd-banner-dots span:nth-child(3) { background: #40bcf4; }
+.lbd-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lbd-banner-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f3f4f8;
+  letter-spacing: 0.15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lbd-banner-title span {
+  color: #4ade80;
+}
+.lbd-banner-sub {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lbd-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(0, 210, 70, 0.16);
+  border: 1px solid rgba(0, 210, 70, 0.38);
+  color: #4ade80;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+.lbd-list-banner:hover .lbd-banner-cta {
+  background: rgba(0, 210, 70, 0.26);
+  border-color: rgba(74, 222, 128, 0.6);
+  color: #fff;
+}
+
 .results-bar {
   padding: 0.9rem 1.75rem 0;
   display: flex; align-items: center; justify-content: space-between;
@@ -1036,6 +1134,44 @@ header {
 .sc-section-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 16px; padding: 0 2rem 1.5rem; }
 .sc-section-grid.sc-grid-people { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); }
 
+/* ═══ COMPLÉTION FILMOGRAPHIES (Acteurs / Réalisateurs) ═══ */
+.sc-pc-wrap { padding: 0 2rem 1.5rem; }
+.sc-pc-wrap .collection-section-title { font-size: 1.15rem; font-weight: 700; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; color: #fff; }
+.sc-pc-wrap .collection-section-title:first-child { margin-top: 6px; }
+.sc-pc-wrap .collection-section-title span.count { font-size: 0.85rem; font-weight: 500; color: #9ca3af; }
+.sc-pc-wrap .grid-major { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 32px; }
+.sc-pc-wrap .grid-minor { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1200px) {
+  .sc-pc-wrap .grid-major { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sc-pc-wrap .grid-minor { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .sc-pc-wrap { padding: 0 1rem 1.5rem; }
+  .sc-pc-wrap .grid-major { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sc-pc-wrap .grid-minor { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+}
+.sc-pc-wrap .person-card { background: #16181d; border-radius: 10px; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease; cursor: pointer; display: flex; flex-direction: column; }
+.sc-pc-wrap .person-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+.sc-pc-wrap .person-poster-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; background: #22252c; }
+.sc-pc-wrap .person-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-pc-wrap .person-poster-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; opacity: 0.35; }
+.sc-pc-wrap .completion-badge { position: absolute; top: 8px; right: 8px; background: rgba(10, 12, 16, 0.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); color: #fff; font-weight: 600; border-radius: 6px; padding: 3px 7px; font-size: 0.78rem; border: 1px solid rgba(255, 255, 255, 0.12); }
+.sc-pc-wrap .grid-major .completion-badge { font-size: 0.85rem; padding: 4px 9px; border-color: rgba(59, 130, 246, 0.5); }
+.sc-pc-wrap .grid-minor .completion-badge { font-size: 0.68rem; padding: 2px 5px; top: 5px; right: 5px; }
+.sc-pc-wrap .progress-track { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: rgba(255, 255, 255, 0.18); }
+.sc-pc-wrap .grid-major .progress-track { height: 5px; }
+.sc-pc-wrap .progress-fill { height: 100%; background: #3b82f6; transition: width 0.3s ease; }
+.sc-pc-wrap .grid-major .progress-fill { background: #10b981; }
+.sc-pc-wrap .person-info { padding: 10px 12px; }
+.sc-pc-wrap .grid-minor .person-info { padding: 7px 8px; }
+.sc-pc-wrap .person-name { font-weight: 600; color: #f3f4f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-pc-wrap .grid-major .person-name { font-size: 1rem; }
+.sc-pc-wrap .grid-minor .person-name { font-size: 0.8rem; }
+.sc-pc-wrap .person-sub { color: #9ca3af; margin-top: 2px; }
+.sc-pc-wrap .grid-major .person-sub { font-size: 0.82rem; }
+.sc-pc-wrap .grid-minor .person-sub { font-size: 0.7rem; }
+.sc-pc-loading { font-size: 0.75rem; color: #9ca3af; margin: 4px 0 0; }
+
 .sc-people-tabs { display: flex; gap: 8px; padding: 1.3rem 2rem 0.9rem; }
 .sc-people-tab {
   padding: 7px 18px; border-radius: 99px; border: 1px solid var(--border2);
@@ -1216,6 +1352,10 @@ footer {
   .filter-bar::before, .bar-sep { display: none; }
   .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .content { padding: 0.8rem 0.9rem 5rem; }
+  .lbd-list-banner { margin: 0.75rem 0.9rem 0; padding: 10px 13px; gap: 10px; }
+  .lbd-banner-sub { display: none; }
+  .lbd-banner-title { font-size: 12px; }
+  .lbd-banner-cta { padding: 6px 10px; font-size: 10px; }
   .results-bar { padding: 0.6rem 0.9rem 0; }
   .popular-section { padding: 1rem 0.9rem 2rem; }
   .popular-left { gap: 20px; }
@@ -1412,6 +1552,16 @@ footer {
 <div id="library-view" style="display:none;">
   <div class="genre-bar" id="genre-bar" style="display:none;"></div>
   <div class="genre-active-bar" id="active-genre-bar"></div>
+  <a id="lbd-films-banner" class="lbd-list-banner" href="https://letterboxd.com/poetita/list/https-aspitas21githubio-movie-database/" target="_blank" rel="noopener noreferrer">
+    <div class="lbd-banner-left">
+      <div class="lbd-banner-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="lbd-banner-text">
+        <div class="lbd-banner-title">Catalogue complet sur <span>Letterboxd</span></div>
+        <div class="lbd-banner-sub">Consulte, trie et suis toute la liste des films directement sur Letterboxd</div>
+      </div>
+    </div>
+    <span class="lbd-banner-cta">Voir la liste ↗</span>
+  </a>
   <div class="results-bar" id="results-bar"><span class="results-label" id="rlabel"></span></div>
   <div class="content" id="ct"></div>
 </div>
@@ -1903,6 +2053,8 @@ function renderRecent() {
 // ══════════════════════════════════════════════════
 function render() {
   updGenres(); updCounts(); renderRecent();
+  const lbdBanner = document.getElementById('lbd-films-banner');
+  if (lbdBanner) lbdBanner.style.display = (mediaFilt === 'tv') ? 'none' : 'flex';
   const q  = document.getElementById('sb').value.toLowerCase().trim();
   const ct = document.getElementById('ct');
   document.getElementById('tc').textContent = movies.length + (movies.length > 1 ? ' films' : ' film');
@@ -3301,6 +3453,10 @@ function filterScGroups(q) {
     const name = (card.querySelector('.sc-group-name')?.textContent || '').toLowerCase();
     card.style.display = (!q || name.includes(q)) ? '' : 'none';
   });
+  document.querySelectorAll('.sc-pc-wrap .person-card').forEach(card => {
+    const name = (card.querySelector('.person-name')?.textContent || '').toLowerCase();
+    card.style.display = (!q || name.includes(q)) ? '' : 'none';
+  });
 }
 
 function switchPeopleTab(tab, btn) {
@@ -3490,27 +3646,22 @@ function buildSmartCollections() {
 
       // Réalisateurs (visible par défaut)
       html += '<div id="sc-people-directors">';
-      if (t.directorGroups.length) {
-        html += '<div class="sc-section-grid sc-grid-people">'
-          + t.directorGroups.map(g => renderScGroup(g, true)).join('')
-          + '</div>';
-      } else {
-        html += '<div class="sc-empty"><p>Aucun réalisateur trouvé.</p></div>';
-      }
+      html += t.directorGroups.length
+        ? '<div class="sc-pc-wrap" id="sc-pc-directors"></div>'
+        : '<div class="sc-empty"><p>Aucun réalisateur trouvé.</p></div>';
       html += '</div>';
 
       // Acteurs (caché par défaut)
       html += '<div id="sc-people-actors" style="display:none;">';
-      if (t.actorGroups.length) {
-        html += '<div class="sc-section-grid sc-grid-people">'
-          + t.actorGroups.map(g => renderScGroup(g, true)).join('')
-          + '</div>';
-      } else {
-        html += '<div class="sc-empty"><p>Aucun acteur trouvé.</p></div>';
-      }
+      html += t.actorGroups.length
+        ? '<div class="sc-pc-wrap" id="sc-pc-actors"></div>'
+        : '<div class="sc-empty"><p>Aucun acteur trouvé.</p></div>';
       html += '</div>';
 
       panel.innerHTML = html;
+      _scPeopleData = { directors: t.directorGroups, actors: t.actorGroups };
+      renderScPeopleCollections();
+      fetchMissingPersonTotals();
       return;
     }
 
@@ -3526,6 +3677,184 @@ function buildSmartCollections() {
       + '<div class="sc-section-grid">'
       + t.groups.map(g => renderScGroup(g, false)).join('')
       + '</div>';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COMPLÉTION DES FILMOGRAPHIES (Acteurs / Réalisateurs)
+//  ownedCount = films possédés · totalCount = filmo TMDB (cache 30 j)
+// ═══════════════════════════════════════════════════════════
+const PERSON_TOTALS_KEY = 'cv_person_totals_v1';
+const PERSON_TOTALS_TTL = 30 * 24 * 3600 * 1000;
+var _scPeopleData = { directors: [], actors: [] };
+var _personTotals = (() => { try { return JSON.parse(localStorage.getItem(PERSON_TOTALS_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+var _personTotalsRunning = false;
+
+function savePersonTotals() {
+  try { localStorage.setItem(PERSON_TOTALS_KEY, JSON.stringify(_personTotals)); } catch (e) {}
+}
+
+function getPersonTotal(id, role) {
+  const e = _personTotals[role + '_' + id];
+  if (!e || (Date.now() - e.t) > PERSON_TOTALS_TTL) return null;
+  return e.n;
+}
+
+// Convertit un groupe (buildSmartCollections) au format attendu par renderPeopleCollection
+function scGroupToPerson(g, role) {
+  const films = g.films.map(f => typeof f === 'number' ? movies[f] : f).filter(Boolean);
+  const ownedCount = new Set(films.map(m => m.tmdb_id || m.title)).size;
+  let photo = g.poster || '';
+  if (photo && photo.startsWith('/')) photo = 'https://image.tmdb.org/t/p/w342' + photo;
+  const isNumericId = /^\d+$/.test(String(g.id || ''));
+  const total = isNumericId ? getPersonTotal(g.id, role) : null;
+  return {
+    id: g.id,
+    name: g.label || g.name || '?',
+    photoUrl: photo,
+    ownedCount,
+    // Si le total TMDB est inconnu (pas encore chargé), on affiche au minimum ce qu'on possède
+    totalCount: total == null ? 0 : Math.max(total, ownedCount),
+    totalKnown: total != null,
+    indices: films.map(m => movies.indexOf(m))
+  };
+}
+
+function renderScPeopleCollections() {
+  const q = (document.getElementById('sc-search')?.value || '');
+  if (_scPeopleData.directors.length)
+    renderPeopleCollection(_scPeopleData.directors.map(g => scGroupToPerson(g, 'directing')), 'sc-pc-directors', 'réalisateurs');
+  if (_scPeopleData.actors.length)
+    renderPeopleCollection(_scPeopleData.actors.map(g => scGroupToPerson(g, 'acting')), 'sc-pc-actors', 'acteurs');
+  if (q) filterScGroups(q);
+}
+
+async function fetchPersonTotal(id, role) {
+  const res = await fetch(`https://api.themoviedb.org/3/person/${id}/movie_credits?api_key=${TK}&language=en-US`);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  const today = new Date().toISOString().slice(0, 10);
+  const released = m => m.release_date && m.release_date <= today;
+  let list;
+  if (role === 'directing') {
+    list = (data.crew || []).filter(m => m.job === 'Director' && released(m));
+  } else {
+    // Même règle que la collection : on exclut les rôles de doublage
+    list = (data.cast || []).filter(m => released(m) && !/\((voice|voix)\)/i.test(m.character || ''));
+  }
+  return new Set(list.map(m => m.id)).size;
+}
+
+async function fetchMissingPersonTotals() {
+  if (_personTotalsRunning) return;
+  const queue = [];
+  [['directing', _scPeopleData.directors], ['acting', _scPeopleData.actors]].forEach(([role, groups]) => {
+    groups.forEach(g => {
+      if (/^\d+$/.test(String(g.id || '')) && getPersonTotal(g.id, role) == null) queue.push({ id: g.id, role });
+    });
+  });
+  if (!queue.length) return;
+  _personTotalsRunning = true;
+  let done = 0, lastRender = Date.now();
+  const worker = async () => {
+    while (queue.length) {
+      const job = queue.shift();
+      try {
+        const n = await fetchPersonTotal(job.id, job.role);
+        _personTotals[job.role + '_' + job.id] = { n, t: Date.now() };
+      } catch (e) { /* on réessaiera à la prochaine ouverture */ }
+      done++;
+      if (Date.now() - lastRender > 1200) { lastRender = Date.now(); savePersonTotals(); renderScPeopleCollections(); }
+    }
+  };
+  try {
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  } finally {
+    _personTotalsRunning = false;
+    savePersonTotals();
+    renderScPeopleCollections();
+  }
+}
+
+function openPersonCollection(containerId, cardEl) {
+  const p = (cardEl && cardEl._person) || null;
+  if (!p) return;
+  openScDetail(p.indices, p.name, p.photoUrl || '', null);
+}
+
+function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  // Calcul du pourcentage et tri décroissant
+  const enriched = peopleList
+    .map(p => {
+      const owned = p.ownedCount; // Nombre de films que tu as
+      const total = p.totalCount; // Filmographie totale
+      const pct = total > 0 ? Math.round((owned / total) * 100) : 0;
+      return { ...p, owned, total, pct };
+    })
+    .sort((a, b) => b.pct - a.pct || b.owned - a.owned);
+
+  const majorList = enriched.filter(p => p.totalKnown && p.pct >= 50);
+  const minorList = enriched.filter(p => !(p.totalKnown && p.pct >= 50));
+  const pendingCount = enriched.filter(p => !p.totalKnown).length;
+
+  const esc = v => escapeHtml(String(v == null ? '' : v));
+  const createCardHTML = (person, i, isMajor) => {
+    const img = person.photoUrl
+      ? `<img src="${esc(person.photoUrl)}" alt="${esc(person.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;person-poster-ph&quot;>🎭</div>'">`
+      : `<div class="person-poster-ph">🎭</div>`;
+    const badge = !person.totalKnown ? '…'
+      : (isMajor ? `${person.owned}/${person.total} • ${person.pct}%` : `${person.pct}%`);
+    const sub = person.totalKnown ? `${person.owned} / ${person.total} films` : `${person.owned} film${person.owned > 1 ? 's' : ''}`;
+    return `
+      <div class="person-card" data-id="${esc(person.id)}" data-k="${isMajor ? 'M' : 'm'}${i}">
+        <div class="person-poster-wrap">
+          ${img}
+          <div class="completion-badge">${badge}</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${Math.min(person.pct, 100)}%;"></div>
+          </div>
+        </div>
+        <div class="person-info">
+          <div class="person-name" title="${esc(person.name)}">${esc(person.name)}</div>
+          <div class="person-sub">${sub}</div>
+        </div>
+      </div>`;
+  };
+
+  let html = "";
+
+  if (majorList.length > 0) {
+    html += `
+      <div class="collection-section-title">
+        Filmographies avancées (+50 %) <span class="count">(${majorList.length})</span>
+      </div>
+      <div class="grid-major">
+        ${majorList.map((p, i) => createCardHTML(p, i, true)).join("")}
+      </div>`;
+  }
+
+  if (minorList.length > 0) {
+    html += `
+      <div class="collection-section-title">
+        Autres ${roleLabel} <span class="count">(${minorList.length})</span>
+      </div>
+      ${pendingCount ? `<div class="sc-pc-loading">Calcul des filmographies TMDB… (${pendingCount} restant${pendingCount > 1 ? 's' : ''})</div>` : ''}
+      <div class="grid-minor">
+        ${minorList.map((p, i) => createCardHTML(p, i, false)).join("")}
+      </div>`;
+  }
+
+  container.innerHTML = html;
+
+  // Attache les données + clic (ouvre le détail existant)
+  container.querySelectorAll('.person-card').forEach(card => {
+    const k = card.dataset.k;
+    const list = k[0] === 'M' ? majorList : minorList;
+    card._person = list[parseInt(k.slice(1), 10)];
+    card.addEventListener('click', () => openPersonCollection(containerId, card));
   });
 }
 
