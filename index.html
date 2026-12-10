@@ -1021,36 +1021,6 @@ header {
 .dmod { width: 590px; }
 .detail-body { display: flex; gap: 1.5rem; align-items: flex-start; }
 .detail-poster-wrap { position: relative; flex-shrink: 0; }
-/* Bouton bande-annonce : en haut à droite de l'affiche */
-.trailer-btn {
-  position: absolute; top: 8px; right: 8px; z-index: 2;
-  width: 34px; height: 34px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; padding-left: 2px;
-  font-size: 13px; color: #fff; cursor: pointer;
-  background: rgba(10, 12, 16, 0.62); border: 1px solid rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-}
-.trailer-btn:hover { transform: scale(1.1); background: #e11d48; border-color: #e11d48; }
-.trailer-btn.loading { cursor: wait; opacity: 0.8; padding-left: 0; }
-.trailer-btn.none { background: rgba(60, 60, 60, 0.8); padding-left: 0; }
-#trailer-modal {
-  display: none; position: fixed; inset: 0; z-index: 10050;
-  background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(6px);
-  align-items: center; justify-content: center; padding: 24px;
-}
-#trailer-modal.open { display: flex; }
-.trailer-box { position: relative; width: min(1100px, 100%); }
-.trailer-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9); }
-.trailer-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.trailer-close {
-  position: absolute; top: -44px; right: 0; width: 34px; height: 34px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 14px; cursor: pointer;
-}
-.trailer-close:hover { background: rgba(255, 255, 255, 0.2); }
-.trailer-yt { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--muted2); text-decoration: none; }
-.trailer-yt:hover { color: #fff; }
 .detail-poster-wrap img {
   width: 150px; border-radius: 11px;
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
@@ -2447,7 +2417,6 @@ function openDetail(e, idx) {
     <div class="detail-body">
       <div class="detail-poster-wrap">
         ${m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="detail-no-poster">${isTV ? '📺' : '🎬'}</div>`}
-        ${m.tmdb_id ? `<button class="trailer-btn" title="Bande-annonce" onclick="playTrailer(event,'${escapeHtml(String(m.tmdb_id))}','${m.media_type === 'tv' ? 'tv' : 'movie'}')">▶</button>` : ''}
       </div>
       <div class="detail-info">
         <div class="detail-title">${isTV ? '📺 ' : ''}${escapeHtml(m.title)}</div>
@@ -2474,64 +2443,6 @@ function openDetail(e, idx) {
 }
 function closeDet() { document.getElementById('dmod').classList.remove('open'); }
 
-// ══════════════════════════════════════════════════
-//  BANDE-ANNONCE (vidéos TMDB → YouTube)
-// ══════════════════════════════════════════════════
-const _trailerCache = new Map();
-async function findTrailerKey(tmdbId, type) {
-  const ck = type + ':' + tmdbId;
-  if (_trailerCache.has(ck)) return _trailerCache.get(ck);
-  const pick = list => {
-    const yt = (list || []).filter(v => v.site === 'YouTube' && v.key);
-    const score = v => (v.type === 'Trailer' ? 4 : v.type === 'Teaser' ? 2 : 0) + (v.official ? 1 : 0);
-    return yt.sort((a, b) => score(b) - score(a) || (b.size || 0) - (a.size || 0))[0] || null;
-  };
-  let key = null;
-  // Priorité à la bande-annonce française, sinon l'originale (anglais)
-  for (const lang of ['fr-FR', 'en-US']) {
-    try {
-      const res = await fetch(`https://api.themoviedb.org/3/${type}/${tmdbId}/videos?api_key=${TK}&language=${lang}`);
-      if (!res.ok) continue;
-      const v = pick((await res.json()).results);
-      if (v) { key = v.key; break; }
-    } catch (e) {}
-  }
-  _trailerCache.set(ck, key);
-  return key;
-}
-
-async function playTrailer(ev, tmdbId, type) {
-  if (ev) ev.stopPropagation();
-  const btn = ev && ev.currentTarget;
-  if (btn) { btn.classList.add('loading'); btn.textContent = '…'; }
-  const key = await findTrailerKey(tmdbId, type || 'movie');
-  if (btn) { btn.classList.remove('loading'); btn.textContent = '▶'; }
-  if (!key) {
-    if (btn) { btn.classList.add('none'); btn.title = 'Aucune bande-annonce trouvée'; btn.textContent = '✕'; setTimeout(() => { btn.textContent = '▶'; btn.classList.remove('none'); }, 1800); }
-    return;
-  }
-  let modal = document.getElementById('trailer-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'trailer-modal';
-    modal.innerHTML = '<div class="trailer-box"><button class="trailer-close" title="Fermer (Échap)">✕</button><div class="trailer-frame"></div><a class="trailer-yt" target="_blank" rel="noopener noreferrer">Ouvrir sur YouTube ↗</a></div>';
-    modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.trailer-close')) closeTrailer(); });
-    document.body.appendChild(modal);
-  }
-  modal.querySelector('.trailer-frame').innerHTML =
-    `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0" title="Bande-annonce" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-  modal.querySelector('.trailer-yt').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(key);
-  modal.classList.add('open');
-}
-function closeTrailer() {
-  const modal = document.getElementById('trailer-modal');
-  if (!modal) return;
-  modal.classList.remove('open');
-  modal.querySelector('.trailer-frame').innerHTML = '';   // coupe le son
-}
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.getElementById('trailer-modal')?.classList.contains('open')) { e.stopImmediatePropagation(); closeTrailer(); }
-}, true);
 
 
 // ── Versions d'un même film : regroupement + fiche unique avec tous les liens ──
@@ -2595,7 +2506,6 @@ function openMergedDetail(key) {
     <div class="detail-body">
       <div class="detail-poster-wrap">
         ${m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="detail-no-poster">${isTV ? '📺' : '🎬'}</div>`}
-        ${m.tmdb_id ? `<button class="trailer-btn" title="Bande-annonce" onclick="playTrailer(event,'${escapeHtml(String(m.tmdb_id))}','${m.media_type === 'tv' ? 'tv' : 'movie'}')">▶</button>` : ''}
       </div>
       <div class="detail-info">
         <div class="detail-title">${isTV ? '📺 ' : ''}${escapeHtml(m.title)}</div>
