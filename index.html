@@ -1070,6 +1070,21 @@ header {
   color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 4px 14px rgba(91, 70, 232, 0.35);
 }
+/* Liens fusionnés : badge de qualité sur chaque bouton */
+.dbtn.dlink { display: flex; align-items: center; gap: 9px; justify-content: flex-start; }
+.dlink-q {
+  flex-shrink: 0; font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 99px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.dlink-q.q-4kr { color: #e9d5ff; border-color: rgba(192, 132, 252, 0.5); }
+.dlink-q.q-4kl { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.5); }
+.dlink-q.q-1r  { color: #bae6fd; border-color: rgba(56, 189, 248, 0.5); }
+.dlink-q.q-1l  { color: #e5e7eb; }
+.dlink-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-detail-card { position: relative; }
+.sc-q-badges { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; z-index: 2; }
+.q-pill { font-size: 10px; line-height: 1; padding: 3px 4px; border-radius: 6px; background: rgba(10, 12, 16, 0.78); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); }
+
 .dbtn.watch:hover { box-shadow: 0 6px 22px rgba(91, 70, 232, 0.55); transform: translateY(-1px); }
 .no-link { font-size: 12px; color: var(--muted2); font-style: italic; display: inline-block; margin-top: 8px; }
 
@@ -1509,7 +1524,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
   </nav>
   <div class="search-wrap" id="search-wrap">
     <span class="search-icon">🔍</span>
-    <input class="search-input" type="text" id="sb" placeholder="Rechercher un film, une série, un genre…" oninput="if(this.value.trim())showAllFilms();render();" onfocus="showGenreDropdown()" onblur="setTimeout(hideGenreDropdown,200)">
+    <input class="search-input" type="text" id="sb" placeholder="Rechercher un film, une série, un genre…" oninput="onHeaderSearch(this.value)" onfocus="if(!scSearchMode)showGenreDropdown()" onblur="setTimeout(hideGenreDropdown,200)">
     <div class="genre-dropdown" id="genre-dropdown" style="display:none;"></div>
   </div>
   <div class="hdr-right">
@@ -1527,7 +1542,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
 
 <!-- MOBILE NAV DRAWER -->
 <div class="mobile-nav-drawer" id="mobile-nav-drawer">
-  <input class="mobile-search-bar" type="text" placeholder="🔍 Rechercher..." oninput="document.getElementById('sb').value=this.value;if(this.value.trim())showAllFilms();render();">
+  <input class="mobile-search-bar" type="text" placeholder="🔍 Rechercher..." oninput="document.getElementById('sb').value=this.value;onHeaderSearch(this.value);">
   <button class="lbd-nav-link" data-nav="films" onclick="navTo('films');closeMobileMenu()">🎬 Films</button>
   <button class="lbd-nav-link" data-nav="tv" onclick="navTo('tv');closeMobileMenu()">📺 Séries</button>
   <button class="lbd-nav-link" data-nav="collections" onclick="navTo('collections');closeMobileMenu()">🎭 Collections</button>
@@ -1817,10 +1832,6 @@ body:not(.is-admin) .admin-tool { display: none !important; }
   <div class="sc-header">
     <button class="sc-back-btn" onclick="closeSmartCollections()">← Retour</button>
     <div class="sc-title">CinéVault <em>Collections</em></div>
-    <div class="sc-search-wrap">
-      <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;opacity:0.5;">🔍</span>
-      <input type="text" id="sc-search" class="sc-search-input" placeholder="Rechercher un acteur, réalisateur, saga…" oninput="filterScGroups(this.value)">
-    </div>
     <button class="sc-enrich-btn admin-tool" onclick="startEnrich()" id="enrich-btn">🔄 Enrichir</button>
     <div id="sc-tabs" class="sc-tabs-bar"></div>
   </div>
@@ -2338,6 +2349,92 @@ function openDetail(e, idx) {
   document.getElementById('dmod').classList.add('open');
 }
 function closeDet() { document.getElementById('dmod').classList.remove('open'); }
+
+// ── Versions d'un même film : regroupement + fiche unique avec tous les liens ──
+const QUALITY_ORDER = ['4kr', '4kl', '1r', '1l'];
+function filmGroupKey(m) {
+  return m.tmdb_id ? (m.media_type || 'movie') + ':' + String(m.tmdb_id) : 't:' + normFilmTitle(m.title);
+}
+function sortVersionsByQuality(versions) {
+  const rank = q => { const r = QUALITY_ORDER.indexOf(q); return r < 0 ? 99 : r; };
+  return [...versions].sort((a, b) => rank(a.quality) - rank(b.quality));
+}
+// Titre affiché pour un film en plusieurs versions : le plus court (« Dune » plutôt que « Dune 4K »)
+function cleanestTitle(versions) {
+  return versions.map(v => v.title || '').filter(Boolean).sort((a, b) => a.length - b.length)[0] || '';
+}
+function movieLinks(m) {
+  const out = [];
+  (m.links || []).forEach(l => { if (l && l.url) out.push({ name: l.name || '', url: String(l.url).trim() }); });
+  if (m.link && !out.some(l => l.url === String(m.link).trim())) out.push({ name: '', url: String(m.link).trim() });
+  return out;
+}
+
+function openMergedDetail(key) {
+  const indices = (_versionsStore.get(key) || []).filter(i => movies[i]);
+  if (!indices.length) return;
+  if (indices.length === 1) { openDetail({ stopPropagation: () => {} }, indices[0]); return; }
+  const versions = sortVersionsByQuality(indices.map(i => movies[i]));
+  const m = { ...(versions.find(v => v.poster) || versions[0]), title: cleanestTitle(versions) };
+  const year = m.release_date ? m.release_date.slice(0,4) : '';
+  const dur  = fmt(m.runtime);
+  const imdbStr = m.imdb_rating ? `⭐ ${m.imdb_rating.toFixed(1)} IMDb` : (m.vote_average ? `⭐ ${m.vote_average.toFixed(1)}` : '');
+  const rtStr   = m.rt_rating   ? `${m.rt_rating >= 60 ? '🍅' : '🤢'} ${m.rt_rating}% RT` : '';
+  const rating  = [imdbStr, rtStr].filter(Boolean).join('  ');
+  const isTV = m.media_type === 'tv';
+  const lbUrl    = m.tmdb_id ? (isTV ? `https://letterboxd.com/search/${encodeURIComponent(m.title)}/` : `https://letterboxd.com/tmdb/${m.tmdb_id}/`) : '';
+  const allocUrl = `https://www.allocine.fr/rechercher/?q=${encodeURIComponent(m.title)}`;
+  const subUrl   = `https://www.opensubtitles.com/fr/search-all/q-${encodeURIComponent(m.title)}/hearing_impaired-include/machine_translated-exclude/trusted_sources-include`;
+  const tags = [...new Set(versions.flatMap(v => v.tags || []))];
+
+  // Tous les liens de toutes les versions, sans doublon, chacun avec son badge de qualité
+  const seen = new Set();
+  const links = [];
+  versions.forEach(v => movieLinks(v).forEach(l => {
+    if (!l.url || seen.has(l.url)) return;
+    seen.add(l.url);
+    links.push({ ...l, quality: v.quality });
+  }));
+  const qBadge = q => `<span class="dlink-q q-${escapeHtml(q || '')}">${QICON[q] || ''} ${escapeHtml(QLABEL[q] || q || '?')}</span>`;
+  const linksHtml = links.length
+    ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">`
+      + links.map(l => `<a class="dbtn watch dlink" href="${safeUrl(l.url)}" target="_blank" rel="noopener noreferrer">${qBadge(l.quality)}<span class="dlink-name">▶ ${escapeHtml(l.name || 'Ouvrir le lien')}</span></a>`).join('')
+      + `</div>`
+    : `<span class="no-link">Aucun lien ajouté</span>`;
+
+  const editBtns = versions.map(v => {
+    const i = movies.indexOf(v);
+    return `<button class="btn-delete admin-only" style="display:${isAdmin?'':'none'}" onclick="closeDet();openEdit(null,${i})">✎ ${QICON[v.quality] || ''} ${escapeHtml(QLABEL[v.quality] || 'Modifier')}</button>`;
+  }).join('');
+
+  document.getElementById('dcont').innerHTML = `
+    <div class="detail-body">
+      <div class="detail-poster-wrap">
+        ${m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="detail-no-poster">${isTV ? '📺' : '🎬'}</div>`}
+      </div>
+      <div class="detail-info">
+        <div class="detail-title">${isTV ? '📺 ' : ''}${escapeHtml(m.title)}</div>
+        ${year ? `<div class="detail-year">${year}</div>` : ''}
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${versions.map(v => `<span class="detail-qbadge ${v.quality}">${QICON[v.quality] || ''} ${QLABEL[v.quality] || v.quality || '?'}</span>`).join('')}</div>
+        <div class="detail-badges">
+          ${rating ? `<span class="detail-badge r">${rating}</span>` : ''}
+          ${dur    ? `<span class="detail-badge d">⏱ ${dur}</span>` : ''}
+        </div>
+        ${tags.length ? `<div class="detail-tags">${tags.map(t => `<span class="gpill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+        <div class="detail-btns">
+          ${lbUrl ? `<a class="dbtn lb" href="${lbUrl}" target="_blank" rel="noopener noreferrer">🎞 Letterboxd</a>` : ''}
+          <a class="dbtn alloc" href="${allocUrl}" target="_blank" rel="noopener noreferrer">🎬 Allociné</a>
+          <a class="dbtn sub"   href="${subUrl}"   target="_blank" rel="noopener noreferrer">💬 Sous-titres</a>
+        </div>
+        ${linksHtml}
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:1.5rem">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${editBtns}</div>
+      <div class="modal-actions-right"><button class="btn-cancel" onclick="closeDet()">Fermer</button></div>
+    </div>`;
+  document.getElementById('dmod').classList.add('open');
+}
 document.getElementById('dmod').addEventListener('click', e => { if (e.target === document.getElementById('dmod')) closeDet(); });
 
 // ══════════════════════════════════════════════════
@@ -3542,9 +3639,41 @@ async function startEnrich() {
   buildSmartCollections();
 }
   
+// ── Recherche du header : films sur l'accueil, acteurs / réalisateurs / sagas dans Collections & Sagas
+var scSearchMode = false;
+var _libSearchSaved = '';
+const SB_PLACEHOLDER_LIB = 'Rechercher un film, une série, un genre…';
+const SB_PLACEHOLDER_SC  = 'Rechercher un acteur, un réalisateur, une saga…';
+
+function onHeaderSearch(v) {
+  if (scSearchMode) { filterScGroups(v); return; }
+  if (v.trim()) showAllFilms();
+  render();
+}
+
+function setScSearchMode(on) {
+  const sb = document.getElementById('sb');
+  if (!sb || on === scSearchMode) return;
+  scSearchMode = on;
+  if (on) {
+    _libSearchSaved = sb.value;          // on garde la recherche films de côté
+    sb.value = '';
+    sb.placeholder = SB_PLACEHOLDER_SC;
+    hideGenreDropdown();
+  } else {
+    sb.value = _libSearchSaved;          // et on la restaure en revenant
+    sb.placeholder = SB_PLACEHOLDER_LIB;
+  }
+  const mob = document.querySelector('.mobile-search-bar');
+  if (mob) mob.value = sb.value;
+}
+
 function openSmartCollections() {
   document.getElementById('sc-page').style.display = 'flex';
+  setScSearchMode(true);
   buildSmartCollections();
+  const q = document.getElementById('sb')?.value || '';
+  if (q) filterScGroups(q);
 }
 
 function filterScGroups(q) {
@@ -3564,8 +3693,8 @@ function switchPeopleTab(tab, btn) {
   document.getElementById('sc-people-actors').style.display   = tab === 'actors'    ? '' : 'none';
   document.querySelectorAll('.sc-people-tab').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  const s = document.getElementById('sc-search');
-  if (s) { s.value = ''; filterScGroups(''); }
+  // On garde la recherche en cours et on la réapplique sur le nouvel onglet
+  filterScGroups(scSearchMode ? (document.getElementById('sb')?.value || '') : '');
 }
 
 function switchScTab(tabId) {
@@ -3580,6 +3709,7 @@ function switchScTab(tabId) {
   
 function closeSmartCollections() {
   document.getElementById('sc-page').style.display = 'none';
+  setScSearchMode(false);
   setNavActive(null);
   const enrichBar = document.getElementById('enrich-bar');
   if (enrichBar) enrichBar.style.display = 'none';
@@ -3928,7 +4058,7 @@ function scGroupToPerson(g, role) {
 }
 
 function renderScPeopleCollections() {
-  const q = (document.getElementById('sc-search')?.value || '');
+  const q = scSearchMode ? (document.getElementById('sb')?.value || '') : '';
   if (_scPeopleData.directors.length)
     renderPeopleCollection(_scPeopleData.directors.map(g => scGroupToPerson(g, 'directing')), 'sc-pc-directors', 'réalisateurs');
   if (_scPeopleData.actors.length)
@@ -4194,7 +4324,18 @@ function renderScGroup(g, isPeople = false) {
   const ownedIndices = {};
   ownedFilms.forEach((m, i) => { ownedIndices[m.tmdb_id || m.title] = indices[i]; });
 
-  let allFilms = ownedFilms.map(m => ({ ...m, _owned: true, _origIdx: movies.indexOf(m) }));
+  // 1 carte par film : les versions (4K, 1080p…) d'un même film sont regroupées
+  const groupsByKey = new Map();
+  ownedFilms.forEach(m => {
+    const k = filmGroupKey(m);
+    if (!groupsByKey.has(k)) groupsByKey.set(k, []);
+    if (!groupsByKey.get(k).includes(m)) groupsByKey.get(k).push(m);
+  });
+  let allFilms = [...groupsByKey.values()].map(versions => {
+    const sorted = sortVersionsByQuality(versions);
+    const rep = sorted.find(v => v.poster) || sorted[0];
+    return { ...rep, title: cleanestTitle(sorted), _owned: true, _origIdx: movies.indexOf(rep), _versions: sorted.map(v => movies.indexOf(v)).filter(i => i >= 0) };
+  });
 
   // Si on a un ID de collection TMDB, récupérer TOUS les films de la saga
   if (tmdbCollectionId) {
@@ -4203,7 +4344,7 @@ function renderScGroup(g, isPeople = false) {
       const data = await res.json();
       const parts = data.parts || [];
       parts.forEach(p => {
-        const owned = ownedFilms.find(m => m.tmdb_id === p.id);
+        const owned = ownedFilms.find(m => m.tmdb_id && String(m.tmdb_id) === String(p.id));
         if (!owned) {
           allFilms.push({
             title: p.title, release_date: p.release_date || '',
@@ -4221,8 +4362,16 @@ function renderScGroup(g, isPeople = false) {
     const idx = m._origIdx;
     const year = m.release_date ? m.release_date.slice(0,4) : '?';
     const clickable = m._owned && idx >= 0;
-    return `<div class="sc-detail-card${m._owned ? '' : ' sc-detail-unavailable'}" ${clickable ? `onclick="openDetail(event,${idx})"` : ''}>
+    const multi = m._versions && m._versions.length > 1;
+    const onClick = !clickable ? '' : multi
+      ? `onclick="openMergedDetail('${storeVersions(m._versions)}')"`
+      : `onclick="openDetail(event,${idx})"`;
+    const qBadges = m._owned && m._versions
+      ? `<div class="sc-q-badges">${m._versions.map(i => movies[i]).filter(Boolean).map(v => `<span class="q-pill q-${escapeHtml(v.quality || '')}" title="${escapeHtml(QLABEL[v.quality] || '')}">${QICON[v.quality] || '•'}</span>`).join('')}</div>`
+      : '';
+    return `<div class="sc-detail-card${m._owned ? '' : ' sc-detail-unavailable'}" ${onClick}>
       ${m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}">` : '<div class="sc-detail-no-poster">🎬</div>'}
+      ${multi ? qBadges : ''}
       ${!m._owned ? '<div class="sc-detail-lock">🔒</div>' : ''}
       <div class="sc-detail-card-title">${escapeHtml(m.title)}</div>
       <div class="sc-detail-card-year">${year}</div>
