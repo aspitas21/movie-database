@@ -44,7 +44,7 @@
   --c1l: #fb923c;  --c1l-bg: rgba(251, 146, 60, 0.12);   --c1l-glow: rgba(251, 146, 60, 0.22);
 
   --bg-glow: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(124, 106, 245, 0.08) 0%, transparent 70%);
-  --card-w: 162px;
+  --card-w: clamp(150px, 9vw, 230px);
   --radius: 12px;
   --hdr-h: 58px;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -161,16 +161,22 @@ header {
 
 /* Search Bar */
 .search-wrap {
-  flex: 1; max-width: 290px;
-  position: relative; margin-left: auto; margin-right: 10px;
+  flex: 1; max-width: 520px;
+  position: relative; margin: 0 auto;
+}
+/* Grand écran : barre parfaitement centrée dans le header */
+@media (min-width: 1400px) {
+  .search-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 32vw); max-width: none; margin: 0; }
+  .hdr-right { margin-left: auto; }
 }
 .search-input {
   width: 100%;
-  padding: 7px 34px 7px 32px;
+  height: 38px;
+  padding: 0 40px 0 38px;
   background: rgba(255, 255, 255, 0.055);
-  border: 1px solid var(--border);
-  border-radius: 9px; color: #fff;
-  font-size: 12.5px; font-weight: 500;
+  border: 1px solid var(--border2);
+  border-radius: 99px; color: #fff;
+  font-size: 13.5px; font-weight: 500;
   outline: none; transition: all 0.2s ease;
 }
 .search-input::placeholder { color: var(--muted2); }
@@ -181,12 +187,12 @@ header {
   box-shadow: 0 0 0 3px rgba(124, 106, 245, 0.14);
 }
 .search-icon {
-  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
   color: var(--muted2); font-size: 12px; pointer-events: none;
 }
 .search-wrap::after {
   content: '/';
-  position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
   font-family: var(--font-mono); font-size: 10px; font-weight: 700;
   color: var(--muted2); background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border); border-radius: 4px;
@@ -196,7 +202,7 @@ header {
 
 /* Genre Dropdown in Search */
 .genre-dropdown {
-  position: absolute; top: calc(100% + 8px); left: 0; right: -40px;
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0;
   background: rgba(18, 21, 30, 0.96);
   backdrop-filter: blur(20px);
   border: 1px solid var(--border2);
@@ -406,12 +412,15 @@ header {
   flex-direction: column;
 }
 .popular-section {
+  /* Largeur d'une carte : 2 rangées tiennent dans la hauteur de l'écran */
+  --pc-w: clamp(190px, calc((100vh - 220px) / 2 * 0.6667), 400px);
+  --pc-side: clamp(280px, 18vw, 340px);
   width: 100%;
-  max-width: 1760px;
+  max-width: calc(var(--pc-w) * 5 + 56px + 26px + var(--pc-side) + 4rem);
   margin: 0 auto;
   padding: 1.25rem 2rem 2rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(280px, 18vw, 330px);
+  grid-template-columns: minmax(0, 1fr) var(--pc-side);
   gap: 26px;
   align-items: start;
 }
@@ -1381,6 +1390,9 @@ footer {
   color: var(--text-soft); font-size: 11px; font-weight: 700; cursor: pointer;
   transition: all 0.16s; letter-spacing: 0.4px; text-transform: uppercase;
 }
+/* Outils d'administration : masqués tant que le mot de passe admin n'est pas saisi */
+body:not(.is-admin) .admin-tool { display: none !important; }
+
 .btn-footer:hover { border-color: var(--border2); color: #fff; background: rgba(255, 255, 255, 0.07); }
 
 @media (max-width: 1260px) {
@@ -1497,7 +1509,7 @@ footer {
   </nav>
   <div class="search-wrap" id="search-wrap">
     <span class="search-icon">🔍</span>
-    <input class="search-input" type="text" id="sb" placeholder="Rechercher un film, genre..." oninput="if(this.value.trim())showAllFilms();render();" onfocus="showGenreDropdown()" onblur="setTimeout(hideGenreDropdown,200)">
+    <input class="search-input" type="text" id="sb" placeholder="Rechercher un film, une série, un genre…" oninput="if(this.value.trim())showAllFilms();render();" onfocus="showGenreDropdown()" onblur="setTimeout(hideGenreDropdown,200)">
     <div class="genre-dropdown" id="genre-dropdown" style="display:none;"></div>
   </div>
   <div class="hdr-right">
@@ -1506,7 +1518,6 @@ footer {
       <span id="slbl">...</span>
     </div>
     <span class="count-badge" id="tc">0</span>
-    <button class="btn-ghost" id="size-btn" onclick="toggleSize()" title="Taille des cartes">⊞</button>
     <button class="btn-random" onclick="openRandom()" title="Film aléatoire">🎲</button>
     <button class="btn-ghost" id="admin-lock-btn" onclick="toggleAdmin()" title="Mode admin">🔒</button>
     <button class="btn-add admin-only" onclick="openModal()" style="display:none">+ Ajouter</button>
@@ -1648,7 +1659,7 @@ footer {
 <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Retour en haut">↑</button>
 
 <!-- FOOTER -->
-<footer>
+<footer class="admin-tool">
   <button class="btn-footer" onclick="exportData()">⬇ Exporter JSON</button>
   <button class="btn-footer" onclick="document.getElementById('import-file').click()">⬆ Importer JSON</button>
   <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
@@ -1810,7 +1821,7 @@ footer {
       <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;opacity:0.5;">🔍</span>
       <input type="text" id="sc-search" class="sc-search-input" placeholder="Rechercher un acteur, réalisateur, saga…" oninput="filterScGroups(this.value)">
     </div>
-    <button class="sc-enrich-btn" onclick="startEnrich()" id="enrich-btn">🔄 Enrichir</button>
+    <button class="sc-enrich-btn admin-tool" onclick="startEnrich()" id="enrich-btn">🔄 Enrichir</button>
     <div id="sc-tabs" class="sc-tabs-bar"></div>
   </div>
   <div class="sc-body">
@@ -1894,7 +1905,6 @@ const H  = { 'Content-Type': 'application/json', 'apikey': SK, 'Authorization': 
 
 const QLABEL = { '4kr': '4K Remux', '4kl': '4K Light', '1r': '1080p Remux', '1l': '1080p Light' };
 const QICON  = { '4kr': '💎', '4kl': '✨', '1r': '🍀', '1l': '🎬' };
-const SIZES  = [155, 125, 195];
 
 const BG_GLOWS = {
   '':    'radial-gradient(ellipse,rgba(100,80,220,0.07) 0%,transparent 70%)',
@@ -1910,7 +1920,6 @@ let selPoster = '';
 let srt       = 'pop';
 let meta      = {};
 let editIdx   = -1;
-let sizeIdx   = 0;
 let mediaType = 'movie';
 let mediaFilt = '';
 let filts     = new Set();
@@ -1937,12 +1946,6 @@ function ss(s, l) {
 function fmt(m) {
   if (!m) return '';
   return Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0');
-}
-
-function toggleSize() {
-  sizeIdx = (sizeIdx + 1) % SIZES.length;
-  document.documentElement.style.setProperty('--card-w', SIZES[sizeIdx] + 'px');
-  document.getElementById('size-btn').textContent = sizeIdx === 0 ? '⊞' : sizeIdx === 1 ? '⊟' : '⊠';
 }
 
 function setSort(s)      { srt = s; render(); }
@@ -4523,6 +4526,7 @@ function checkAdmin() {
 }
 
 function applyAdminMode() {
+  document.body.classList.toggle('is-admin', !!isAdmin);
   document.querySelectorAll('.admin-only').forEach(el => {
     el.style.display = isAdmin ? '' : 'none';
   });
@@ -4698,6 +4702,7 @@ async function deleteMovieRemote(m) {
   return true;
 }
 
+applyAdminMode();
 load();
 
 // ── Show/hide films grid ──────────────────────────
