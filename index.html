@@ -407,11 +407,11 @@ header {
 }
 .popular-section {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1760px;
   margin: 0 auto;
   padding: 1.25rem 2rem 2rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 18vw, 330px);
   gap: 26px;
   align-items: start;
 }
@@ -1078,8 +1078,8 @@ header {
 /* ══════════════════════════════════════════════════
    7. SMART COLLECTIONS & SAGAS PAGES
    ══════════════════════════════════════════════════ */
-.sc-page { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 100; overflow-y: auto; flex-direction: column; }
-.sc-detail-page { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 150; overflow-y: auto; flex-direction: column; width: 100%; }
+.sc-page { display: none; position: fixed; top: var(--hdr-h); left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 55; overflow-y: auto; flex-direction: column; }
+.sc-detail-page { display: none; position: fixed; top: var(--hdr-h); left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 56; overflow-y: auto; flex-direction: column; width: 100%; }
 
 .sc-header {
   position: sticky; top: 0; z-index: 10;
@@ -1094,6 +1094,7 @@ header {
   cursor: pointer; transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
 }
 .sc-back-btn:hover { color: #fff; border-color: var(--border3); background: rgba(255, 255, 255, 0.08); }
+#sc-page .sc-title { display: none; }
 .sc-title { font-family: var(--font-serif); font-size: 21px; color: #fff; white-space: nowrap; letter-spacing: -0.3px; }
 .sc-title em { color: var(--gold); font-style: italic; }
 .sc-search-wrap { position: relative; flex: 1; max-width: 340px; }
@@ -1397,6 +1398,7 @@ footer {
 }
 @media (max-width: 768px) {
   header { padding: 0 1rem; height: 54px; flex-wrap: nowrap; gap: 8px; }
+  .sc-page, .sc-detail-page { top: 54px; }
   .logo-name { font-size: 19px; }
   .search-wrap, .sync-badge, .btn-ghost, .btn-random, .hdr-nav { display: none; }
   .hdr-right { gap: 6px; }
@@ -1488,10 +1490,10 @@ footer {
     <div class="logo-name">Ciné<em>Vault</em></div>
   </div>
   <nav class="lbd-nav hdr-nav">
-    <button class="lbd-nav-link active" onclick="setMediaFilter('');this.closest('nav').querySelectorAll('.lbd-nav-link').forEach(b=>b.classList.remove('active'));this.classList.add('active');closeSmartCollections();showAllFilms();">Films</button>
-    <button class="lbd-nav-link" onclick="this.closest('nav').querySelectorAll('.lbd-nav-link').forEach(b=>b.classList.remove('active'));this.classList.add('active');setMediaFilter('tv');closeSmartCollections();showAllFilms();">Séries</button>
-    <button class="lbd-nav-link" onclick="this.closest('nav').querySelectorAll('.lbd-nav-link').forEach(b=>b.classList.remove('active'));this.classList.add('active');openSmartCollections();switchScTab('actors');">Collections</button>
-    <button class="lbd-nav-link" onclick="this.closest('nav').querySelectorAll('.lbd-nav-link').forEach(b=>b.classList.remove('active'));this.classList.add('active');openSmartCollections();switchScTab('sagas');">Sagas</button>
+    <button class="lbd-nav-link" data-nav="films" onclick="navTo('films')">Films</button>
+    <button class="lbd-nav-link" data-nav="tv" onclick="navTo('tv')">Séries</button>
+    <button class="lbd-nav-link" data-nav="collections" onclick="navTo('collections')">Collections</button>
+    <button class="lbd-nav-link" data-nav="sagas" onclick="navTo('sagas')">Sagas</button>
   </nav>
   <div class="search-wrap" id="search-wrap">
     <span class="search-icon">🔍</span>
@@ -1515,10 +1517,10 @@ footer {
 <!-- MOBILE NAV DRAWER -->
 <div class="mobile-nav-drawer" id="mobile-nav-drawer">
   <input class="mobile-search-bar" type="text" placeholder="🔍 Rechercher..." oninput="document.getElementById('sb').value=this.value;if(this.value.trim())showAllFilms();render();">
-  <button class="lbd-nav-link active" onclick="setMediaFilter('');closeSmartCollections();showAllFilms();closeMobileMenu()">🎬 Films</button>
-  <button class="lbd-nav-link" onclick="setMediaFilter('tv');closeSmartCollections();showAllFilms();closeMobileMenu()">📺 Séries</button>
-  <button class="lbd-nav-link" onclick="openSmartCollections();switchScTab('actors');closeMobileMenu()">🎭 Collections</button>
-  <button class="lbd-nav-link" onclick="openSmartCollections();switchScTab('sagas');closeMobileMenu()">⚡ Sagas</button>
+  <button class="lbd-nav-link" data-nav="films" onclick="navTo('films');closeMobileMenu()">🎬 Films</button>
+  <button class="lbd-nav-link" data-nav="tv" onclick="navTo('tv');closeMobileMenu()">📺 Séries</button>
+  <button class="lbd-nav-link" data-nav="collections" onclick="navTo('collections');closeMobileMenu()">🎭 Collections</button>
+  <button class="lbd-nav-link" data-nav="sagas" onclick="navTo('sagas');closeMobileMenu()">⚡ Sagas</button>
 </div>
 
 <!-- FILTER BAR -->
@@ -1952,12 +1954,29 @@ function toggleSortDir() {
 
 function setMediaFilter(t) {
   mediaFilt = t;
-  // Sync nav links
-  document.querySelectorAll('.lbd-nav-link').forEach((btn, i) => {
-    const vals = ['', 'tv', 'collection', 'saga'];
-    btn.classList.toggle('active', vals[i] === t);
-  });
   render();
+}
+
+// Onglet du menu souligné : uniquement celui sur lequel on a cliqué (aucun à l'arrivée)
+function setNavActive(key) {
+  document.querySelectorAll('.lbd-nav-link[data-nav]').forEach(btn => {
+    btn.classList.toggle('active', !!key && btn.dataset.nav === key);
+  });
+}
+
+function navTo(key) {
+  const detail = document.getElementById('sc-detail-page');
+  if (detail) detail.style.display = 'none';
+  if (key === 'films' || key === 'tv') {
+    setMediaFilter(key === 'tv' ? 'tv' : '');
+    closeSmartCollections();
+    showAllFilms();
+  } else if (key === 'collections' || key === 'sagas') {
+    openSmartCollections();
+    switchScTab(key === 'sagas' ? 'sagas' : 'actors');
+  }
+  setNavActive(key);
+  window.scrollTo({ top: 0 });
 }
 
 function setFilter(f, btn) {
@@ -3558,6 +3577,7 @@ function switchScTab(tabId) {
   
 function closeSmartCollections() {
   document.getElementById('sc-page').style.display = 'none';
+  setNavActive(null);
   const enrichBar = document.getElementById('enrich-bar');
   if (enrichBar) enrichBar.style.display = 'none';
   enrichRunning = false;
