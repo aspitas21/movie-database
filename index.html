@@ -1156,7 +1156,6 @@ header {
 .sc-pc-wrap .person-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sc-pc-wrap .person-poster-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; opacity: 0.35; }
 .sc-pc-wrap .completion-badge { position: absolute; top: 8px; right: 8px; background: rgba(10, 12, 16, 0.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); color: #fff; font-weight: 600; border-radius: 6px; padding: 3px 7px; font-size: 0.78rem; border: 1px solid rgba(255, 255, 255, 0.12); }
-.sc-pc-wrap .grid-major .completion-badge { font-size: 0.78rem; padding: 3px 7px; border-color: rgba(16, 185, 129, 0.55); white-space: nowrap; }
 .sc-pc-wrap .grid-minor .completion-badge { font-size: 0.68rem; padding: 2px 5px; top: 5px; right: 5px; }
 .sc-pc-wrap .progress-track { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: rgba(255, 255, 255, 0.18); }
 .sc-pc-wrap .grid-major .progress-track { height: 5px; }
@@ -1170,43 +1169,82 @@ header {
 .sc-pc-wrap .person-sub { color: #9ca3af; margin-top: 2px; }
 .sc-pc-wrap .grid-major .person-sub { font-size: 0.78rem; }
 .sc-pc-wrap .grid-minor .person-sub { font-size: 0.7rem; }
-/* — Cartes premium — */
+/* — Cartes premium « À la une » — */
 .sc-pc-wrap .pc-premium {
-  position: relative; background: linear-gradient(180deg, #1b1e25 0%, #111318 100%);
-  border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  --gold-1: #f6dfa0; --gold-2: #c9a24e; --gold-3: #7a5c22;
+  position: relative; border-radius: 16px; overflow: hidden; isolation: isolate;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#0d0f13, #0d0f13) padding-box,
+    linear-gradient(145deg, rgba(246,223,160,0.75), rgba(122,92,34,0.35) 35%, rgba(255,255,255,0.06) 55%, rgba(201,162,78,0.6)) border-box;
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,0.85), 0 2px 0 rgba(255,255,255,0.03) inset;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
 }
 .sc-pc-wrap .pc-premium:hover {
-  transform: translateY(-6px);
-  border-color: rgba(16, 185, 129, 0.45);
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(16, 185, 129, 0.15), 0 12px 36px rgba(16, 185, 129, 0.16);
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px -14px rgba(0,0,0,0.9), 0 0 0 1px rgba(246,223,160,0.25), 0 18px 50px -10px rgba(201,162,78,0.35);
 }
-.sc-pc-wrap .pc-premium .person-poster-wrap { overflow: hidden; }
-.sc-pc-wrap .pc-premium .person-poster-wrap img { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.sc-pc-wrap .pc-premium:hover .person-poster-wrap img { transform: scale(1.05); }
+.sc-pc-wrap .pc-premium .person-poster-wrap { aspect-ratio: 2 / 3; overflow: hidden; border-radius: 15px; background: #15171c; }
+.sc-pc-wrap .pc-premium .person-poster-wrap img {
+  filter: saturate(0.92) contrast(1.05);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+}
+.sc-pc-wrap .pc-premium:hover .person-poster-wrap img { transform: scale(1.07); filter: saturate(1.05) contrast(1.08); }
+/* Vignette + dégradé de lecture */
 .sc-pc-wrap .pc-shade {
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(8,10,14,0.92) 100%);
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(120% 80% at 50% 30%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.45) 100%),
+    linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 45%, rgba(6,7,10,0.78) 72%, rgba(6,7,10,0.97) 100%);
 }
+/* Reflet qui balaie la carte au survol */
+.sc-pc-wrap .pc-shine {
+  position: absolute; inset: -20%; z-index: 2; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,240,200,0.16) 50%, transparent 60%);
+  transform: translateX(-60%); transition: transform 0s;
+}
+.sc-pc-wrap .pc-premium:hover .pc-shine { transform: translateX(60%); transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+/* Liseré intérieur façon cadre */
+.sc-pc-wrap .pc-frame { position: absolute; inset: 7px; z-index: 2; pointer-events: none; border-radius: 11px; border: 1px solid rgba(246,223,160,0.12); }
 .sc-pc-wrap .pc-pct {
-  position: absolute; top: 9px; right: 9px;
-  font-family: var(--font-mono, ui-monospace, monospace); font-weight: 700; font-size: 0.82rem; letter-spacing: -0.2px;
-  color: #6ee7b7; padding: 3px 8px; border-radius: 99px;
-  background: rgba(6, 30, 22, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  position: absolute; top: 13px; right: 13px; z-index: 3;
+  font-family: var(--font-mono, ui-monospace, monospace); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.2px;
+  color: var(--gold-1); padding: 3px 8px; border-radius: 99px;
+  background: rgba(14, 12, 8, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(246,223,160,0.28);
 }
-.sc-pc-wrap .pc-pct small { font-size: 0.68rem; opacity: 0.8; margin-left: 1px; }
-.sc-pc-wrap .pc-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 11px 9px; }
-.sc-pc-wrap .pc-premium .person-name { font-size: 0.92rem; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
-.sc-pc-wrap .pc-premium .person-sub { font-size: 0.74rem; color: rgba(229, 231, 235, 0.72); margin-top: 1px; }
-.sc-pc-wrap .pc-premium .progress-track { position: relative; height: 3px; background: rgba(255, 255, 255, 0.08); }
-.sc-pc-wrap .pc-premium .progress-fill { background: linear-gradient(90deg, #059669, #34d399); box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
-/* Filmographie complète : touche dorée */
-.sc-pc-wrap .pc-premium.is-complete { border-color: rgba(251, 191, 36, 0.35); }
-.sc-pc-wrap .pc-premium.is-complete .pc-pct { color: #fcd34d; border-color: rgba(251, 191, 36, 0.5); background: rgba(40, 28, 4, 0.72); }
-.sc-pc-wrap .pc-premium.is-complete .progress-fill { background: linear-gradient(90deg, #d97706, #fcd34d); box-shadow: 0 0 10px rgba(252, 211, 77, 0.55); }
-.sc-pc-wrap .pc-premium.is-complete:hover { border-color: rgba(251, 191, 36, 0.6); box-shadow: 0 22px 44px rgba(0,0,0,0.65), 0 12px 36px rgba(251, 191, 36, 0.14); }
+.sc-pc-wrap .pc-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 16px 16px; }
+.sc-pc-wrap .pc-role {
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold-2); display: flex; align-items: center; gap: 7px; margin-bottom: 5px;
+}
+.sc-pc-wrap .pc-role::before { content: ''; width: 16px; height: 1px; background: linear-gradient(90deg, var(--gold-1), transparent); }
+.sc-pc-wrap .pc-premium .person-name {
+  font-family: var(--font-serif, Georgia, serif); font-weight: 400; font-size: 1.28rem; line-height: 1.12;
+  color: #fff; letter-spacing: -0.2px; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.7);
+}
+.sc-pc-wrap .pc-stats { display: flex; align-items: baseline; gap: 6px; margin-top: 9px; }
+.sc-pc-wrap .pc-stats b { font-family: var(--font-serif, Georgia, serif); font-weight: 400; font-size: 1.35rem; line-height: 1; color: var(--gold-1); }
+.sc-pc-wrap .pc-stats span { font-size: 0.7rem; color: rgba(229,231,235,0.62); letter-spacing: 0.02em; }
+.sc-pc-wrap .pc-bar { margin-top: 10px; height: 2px; border-radius: 2px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.sc-pc-wrap .pc-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--gold-3), var(--gold-2) 50%, var(--gold-1)); box-shadow: 0 0 10px rgba(246,223,160,0.55); }
+.sc-pc-wrap .pc-premium.is-complete .pc-pct { color: #1a1306; background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); border-color: transparent; font-weight: 700; }
+.sc-pc-wrap .grid-major { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+/* Bouton ☆ (admin) */
+.sc-pc-wrap .pc-fav-btn {
+  position: absolute; top: 8px; left: 8px; z-index: 5; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; cursor: pointer;
+  color: #e5e7eb; background: rgba(10,12,16,0.7); border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.2s, transform 0.2s, background 0.2s;
+}
+.sc-pc-wrap .person-card:hover .pc-fav-btn, .sc-pc-wrap .pc-fav-btn.on { opacity: 1; }
+.sc-pc-wrap .pc-fav-btn:hover { transform: scale(1.12); background: rgba(30,26,14,0.9); }
+.sc-pc-wrap .pc-fav-btn.on { color: #f6dfa0; border-color: rgba(246,223,160,0.55); }
+.sc-pc-wrap .pc-premium .pc-fav-btn { top: 12px; left: 12px; }
+.sc-pc-hint { font-size: 0.78rem; color: #9ca3af; margin: 18px 0 4px; padding: 12px 14px; border: 1px dashed rgba(246,223,160,0.25); border-radius: 10px; }
+@media (hover: none) { .sc-pc-wrap .pc-fav-btn { opacity: 1; } }
 
 .sc-pc-loading { font-size: 0.75rem; color: #9ca3af; margin: 4px 0 0; }
 
@@ -3838,60 +3876,99 @@ function openPersonCollection(containerId, cardEl) {
   openScDetail(p.indices, p.name, p.photoUrl || '', null);
 }
 
+// ── Sélection manuelle « À la une » (stockée dans Supabase, ligne de config) ──
+var _featuredPeople = new Set((() => { try { return JSON.parse(localStorage.getItem('cv_featured_people') || '[]'); } catch (e) { return []; } })());
+var _configRowId = null;
+
+function featuredKey(role, id) { return role + '_' + id; }
+
+async function saveFeaturedPeople() {
+  const list = [..._featuredPeople];
+  try { localStorage.setItem('cv_featured_people', JSON.stringify(list)); } catch (e) {}
+  const payload = { media_type: '_config', featured_people: list };
+  try {
+    const r = _configRowId
+      ? await fetch(`${SU}/rest/v1/movies?id=eq.${_configRowId}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data: payload }) })
+      : await fetch(`${SU}/rest/v1/movies`, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify({ data: payload }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!_configRowId) { const rows = await r.json(); _configRowId = rows[0] && rows[0].id; }
+    ss('ok', 'Synchronisé');
+    return true;
+  } catch (e) {
+    console.warn('Sélection À la une non sauvegardée', e);
+    ss('error', 'Sélection non sauvegardée');
+    return false;
+  }
+}
+
+function toggleFeaturedPerson(ev, role, id) {
+  ev.stopPropagation();
+  if (!isAdmin) return;
+  const k = featuredKey(role, id);
+  if (_featuredPeople.has(k)) _featuredPeople.delete(k); else _featuredPeople.add(k);
+  renderScPeopleCollections();
+  saveFeaturedPeople();
+}
+
 function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") {
   const container = document.getElementById(containerId);
   if (!container) return;
+  const role = containerId === 'sc-pc-directors' ? 'directing' : 'acting';
+  const roleSingular = role === 'directing' ? 'Réalisateur' : 'Acteur';
 
-  // Calcul du pourcentage et tri décroissant
   const enriched = peopleList
     .map(p => {
-      const owned = p.ownedCount; // Nombre de films que tu as
-      const total = p.totalCount; // Filmographie totale
+      const owned = p.ownedCount;
+      const total = p.totalCount;
       const pct = total > 0 ? Math.round((owned / total) * 100) : 0;
-      return { ...p, owned, total, pct };
+      return { ...p, owned, total, pct, featured: _featuredPeople.has(featuredKey(role, p.id)) };
     })
-    // Tri : nombre de films possédés pondéré par la notoriété TMDB
-    // (racine carrée → une star passe devant un inconnu sans écraser le nombre de films)
-    .map(p => ({ ...p, score: p.owned * Math.sqrt((p.popularity || 0) + 0.1) }))
-    .sort((a, b) => b.score - a.score || b.owned - a.owned || a.name.localeCompare(b.name));
+    // Tri de base : nombre de films possédés
+    .sort((a, b) => b.owned - a.owned || a.name.localeCompare(b.name));
 
-  // Section +50 % : uniquement les personnes avec plus de 5 films à leur actif (filmo TMDB)
-  const MIN_FILMOGRAPHY = 5;
-  const isMajor = p => p.totalKnown && p.total > MIN_FILMOGRAPHY && p.pct >= 50;
-  const majorList = enriched.filter(isMajor);
-  const minorList = enriched.filter(p => !isMajor(p));
-  const pendingCount = enriched.filter(p => !p.totalKnown).length;
+  const majorList = enriched.filter(p => p.featured);
+  const minorList = enriched.filter(p => !p.featured);
 
   const esc = v => escapeHtml(String(v == null ? '' : v));
+  const favBtn = p => isAdmin
+    ? `<button class="pc-fav-btn${p.featured ? ' on' : ''}" title="${p.featured ? 'Retirer de la une' : 'Mettre à la une'}"
+         onclick="toggleFeaturedPerson(event,'${role}','${esc(String(p.id).replace(/'/g, ''))}')">${p.featured ? '★' : '☆'}</button>`
+    : '';
+
   const createCardHTML = (person, i, isMajor) => {
     const img = person.photoUrl
       ? `<img src="${esc(person.photoUrl)}" alt="${esc(person.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;person-poster-ph&quot;>🎭</div>'">`
       : `<div class="person-poster-ph">🎭</div>`;
-    const sub = person.totalKnown ? `${person.owned} / ${person.total} films` : `${person.owned} film${person.owned > 1 ? 's' : ''}`;
 
-    // Carte premium (filmographies avancées)
     if (isMajor) {
-      const complete = person.pct >= 100;
+      const complete = person.totalKnown && person.pct >= 100;
+      const pctHtml = person.totalKnown ? `<div class="pc-pct">${complete ? '★ Complète' : person.pct + ' %'}</div>` : '';
+      const ofTotal = person.totalKnown ? `sur ${person.total} films` : `film${person.owned > 1 ? 's' : ''} possédé${person.owned > 1 ? 's' : ''}`;
       return `
       <div class="person-card pc-premium${complete ? ' is-complete' : ''}" data-id="${esc(person.id)}" data-k="M${i}">
         <div class="person-poster-wrap">
           ${img}
           <div class="pc-shade"></div>
-          <div class="pc-pct">${complete ? '★ ' : ''}${person.pct}<small>%</small></div>
+          <div class="pc-shine"></div>
+          <div class="pc-frame"></div>
+          ${favBtn(person)}
+          ${pctHtml}
           <div class="pc-overlay">
+            <div class="pc-role">${roleSingular}</div>
             <div class="person-name" title="${esc(person.name)}">${esc(person.name)}</div>
-            <div class="person-sub">${sub}</div>
+            <div class="pc-stats"><b>${person.owned}</b><span>${ofTotal}</span></div>
+            ${person.totalKnown ? `<div class="pc-bar"><i style="width:${Math.min(person.pct, 100)}%"></i></div>` : ''}
           </div>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width: ${Math.min(person.pct, 100)}%;"></div></div>
       </div>`;
     }
 
-    // Carte simple (sans pourcentage affiché)
+    const sub = person.totalKnown ? `${person.owned} / ${person.total} films` : `${person.owned} film${person.owned > 1 ? 's' : ''}`;
     return `
-      <div class="person-card" data-id="${esc(person.id)}" data-k="${isMajor ? 'M' : 'm'}${i}">
+      <div class="person-card" data-id="${esc(person.id)}" data-k="m${i}">
         <div class="person-poster-wrap">
           ${img}
+          ${favBtn(person)}
           <div class="progress-track">
             <div class="progress-fill" style="width: ${Math.min(person.pct, 100)}%;"></div>
           </div>
@@ -3907,20 +3984,17 @@ function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") 
 
   if (majorList.length > 0) {
     html += `
-      <div class="collection-section-title">
-        Filmographies avancées <span class="count">(${majorList.length})</span>
-      </div>
+      <div class="collection-section-title">À la une <span class="count">(${majorList.length})</span></div>
       <div class="grid-major">
         ${majorList.map((p, i) => createCardHTML(p, i, true)).join("")}
       </div>`;
+  } else if (isAdmin) {
+    html += `<div class="sc-pc-hint">☆ Survole une carte et clique sur l'étoile pour mettre un ${roleSingular.toLowerCase()} à la une.</div>`;
   }
 
   if (minorList.length > 0) {
     html += `
-      <div class="collection-section-title">
-        Autres ${roleLabel} <span class="count">(${minorList.length})</span>
-      </div>
-      ${pendingCount ? `<div class="sc-pc-loading">Calcul des filmographies TMDB… (${pendingCount} restant${pendingCount > 1 ? 's' : ''})</div>` : ''}
+      <div class="collection-section-title">${majorList.length ? 'Autres ' + roleLabel : roleLabel.charAt(0).toUpperCase() + roleLabel.slice(1)} <span class="count">(${minorList.length})</span></div>
       <div class="grid-minor">
         ${minorList.map((p, i) => createCardHTML(p, i, false)).join("")}
       </div>`;
@@ -3928,7 +4002,6 @@ function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") 
 
   container.innerHTML = html;
 
-  // Attache les données + clic (ouvre le détail existant)
   container.querySelectorAll('.person-card').forEach(card => {
     const k = card.dataset.k;
     const list = k[0] === 'M' ? majorList : minorList;
@@ -4243,7 +4316,14 @@ async function load() {
       if (page.length < pageSize) break;
       offset += pageSize;
     }
-    movies = allRows.map(row => ({ ...row.data, _id: row.id }));
+    // Ligne de configuration (sélection « À la une ») : retirée de la liste des films
+    const cfgRow = allRows.find(row => row.data && row.data.media_type === '_config');
+    if (cfgRow) {
+      _configRowId = cfgRow.id;
+      _featuredPeople = new Set(cfgRow.data.featured_people || []);
+      try { localStorage.setItem('cv_featured_people', JSON.stringify([..._featuredPeople])); } catch (e) {}
+    }
+    movies = allRows.filter(row => !(row.data && row.data.media_type === '_config')).map(row => ({ ...row.data, _id: row.id }));
     ss('ok', 'Synchronisé');
     document.getElementById('loading-screen').style.display = 'none';
     render();
@@ -4344,6 +4424,8 @@ function applyAdminMode() {
   });
   const btn = document.getElementById('admin-lock-btn');
   if (btn) btn.innerHTML = isAdmin ? '🔓' : '🔒';
+  // Affiche / masque les étoiles « À la une » si la page Collections est ouverte
+  try { renderScPeopleCollections(); } catch (e) {}
 }
 
 function toggleAdmin() {
