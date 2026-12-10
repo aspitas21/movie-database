@@ -1020,6 +1020,37 @@ header {
 /* Detail Modal — Cinematic Card */
 .dmod { width: 590px; }
 .detail-body { display: flex; gap: 1.5rem; align-items: flex-start; }
+.detail-poster-wrap { position: relative; flex-shrink: 0; }
+/* Bouton bande-annonce : en haut à droite de l'affiche */
+.trailer-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; padding-left: 2px;
+  font-size: 13px; color: #fff; cursor: pointer;
+  background: rgba(10, 12, 16, 0.62); border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.trailer-btn:hover { transform: scale(1.1); background: #e11d48; border-color: #e11d48; }
+.trailer-btn.loading { cursor: wait; opacity: 0.8; padding-left: 0; }
+.trailer-btn.none { background: rgba(60, 60, 60, 0.8); padding-left: 0; }
+#trailer-modal {
+  display: none; position: fixed; inset: 0; z-index: 10050;
+  background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center; padding: 24px;
+}
+#trailer-modal.open { display: flex; }
+.trailer-box { position: relative; width: min(1100px, 100%); }
+.trailer-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9); }
+.trailer-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.trailer-close {
+  position: absolute; top: -44px; right: 0; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 14px; cursor: pointer;
+}
+.trailer-close:hover { background: rgba(255, 255, 255, 0.2); }
+.trailer-yt { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--muted2); text-decoration: none; }
+.trailer-yt:hover { color: #fff; }
 .detail-poster-wrap img {
   width: 150px; border-radius: 11px;
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12);
@@ -2160,6 +2191,91 @@ function renderRecent() {
 // ══════════════════════════════════════════════════
 //  RENDER GRID
 // ══════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════
+//  RECHERCHE INTELLIGENTE
+// ══════════════════════════════════════════════════
+function normSearch(str) {
+  return String(str || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+// Distance de Damerau-Levenshtein (inversion de 2 lettres = 1 faute), avec arrêt anticipé
+function editDistance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d = [];
+  for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (let j = 0; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let rowMin = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      if (d[i][j] < rowMin) rowMin = d[i][j];
+    }
+    if (rowMin > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+// Fautes tolérées selon la longueur du mot tapé
+function allowedTypos(len) { return len >= 8 ? 2 : len >= 4 ? 1 : 0; }
+
+const _searchIndex = new WeakMap();
+function searchFields(m) {
+  let f = _searchIndex.get(m);
+  if (f) return f;
+  const title = normSearch([m.title, m.original_title].filter(Boolean).join(' '));
+  const people = normSearch((m._credits || []).map(c => c.name).concat(m.person_name || []).join(' | '));
+  const tags = normSearch((m.tags || []).join(' '));
+  f = {
+    title, people, tags,
+    titleCompact: title.replace(/ /g, ''),
+    titleWords: title.split(' ').filter(Boolean),
+    peopleWords: people.split(' ').filter(Boolean),
+    tagWords: tags.split(' ').filter(Boolean)
+  };
+  _searchIndex.set(m, f);
+  return f;
+}
+function wordMatch(token, words, allowFuzzy) {
+  // 2 = mot qui commence par le texte tapé, 1 = mot à une faute près, 0 = rien
+  if (words.some(w => w.startsWith(token))) return 2;
+  if (!allowFuzzy) return 0;
+  const max = allowedTypos(token.length);
+  if (!max) return 0;
+  // mot entier avec une faute (« nolna » → nolan) ou début de mot avec une faute (« intersel » → interstellar)
+  return words.some(w => editDistance(token, w, max) <= max
+    || (w.length > token.length && editDistance(token, w.slice(0, token.length), max) <= max)) ? 1 : 0;
+}
+// Score de pertinence (0 = pas de résultat)
+function searchScore(m, rawQ) {
+  const q = normSearch(rawQ);
+  if (!q) return 1;
+  const f = searchFields(m);
+  // Correspondances exactes
+  if (f.title === q) return 1000;
+  if (f.title.startsWith(q)) return 900;
+  if (f.title.includes(q)) return 800;
+  if (f.people.includes(q)) return 700;
+  // Titre tapé d'un bloc avec une faute (« interstelar »)
+  const qCompact = q.replace(/ /g, '');
+  const maxT = allowedTypos(qCompact.length);
+  if (maxT && editDistance(qCompact, f.titleCompact, maxT) <= maxT) return 650;
+  // Mot à mot : chaque mot tapé doit se retrouver quelque part
+  const tokens = q.split(' ').filter(Boolean);
+  let score = 0;
+  for (const t of tokens) {
+    const tm = wordMatch(t, f.titleWords, true);
+    if (tm) { score += tm === 2 ? 120 : 70; continue; }
+    const pm = wordMatch(t, f.peopleWords, true);
+    if (pm) { score += pm === 2 ? 90 : 50; continue; }
+    const gm = wordMatch(t, f.tagWords, false);
+    if (gm) { score += 30; continue; }
+    return 0;
+  }
+  return score;
+}
+
 function render() {
   updGenres(); updCounts(); renderRecent();
   const lbdBanner = document.getElementById('lbd-films-banner');
@@ -2175,7 +2291,12 @@ function render() {
   else                   list = list.filter(m => !m.media_type || m.media_type === 'movie' || m.media_type === 'collection' || m.media_type === 'saga');
   if (genreInc.size > 0) list = list.filter(m => [...genreInc].every(g => (m.tags||[]).includes(g)));
   if (genreExc.size > 0) list = list.filter(m => [...genreExc].every(g => !(m.tags||[]).includes(g)));
-  if (q) list = list.filter(m => m.title.toLowerCase().includes(q));
+  // Recherche : titre, acteurs / réalisateurs, genres, tolérante aux fautes de frappe
+  let _searchScores = null;
+  if (q) {
+    _searchScores = new Map();
+    list = list.filter(m => { const sc = searchScore(m, q); if (sc > 0) _searchScores.set(m, sc); return sc > 0; });
+  }
   // ── filtres déroulants barre
   if (activeYearFilter) {
     list = list.filter(m => {
@@ -2208,6 +2329,8 @@ function render() {
     list = list.filter(m => window._groupFilter.has(movies.indexOf(m)));
   }
   list = sorted(list);
+  // Pendant une recherche : les meilleurs résultats d'abord (l'ordre choisi départage les égalités)
+  if (_searchScores) list.sort((a, b) => (_searchScores.get(b) || 0) - (_searchScores.get(a) || 0));
 
   const filtLabel = filts.size > 0 ? [...filts].map(f => QLABEL[f]).join(', ') : '';
   const gLabel    = [[...genreInc].map(g => '✓'+g), [...genreExc].map(g => '✕'+g)].flat().join(' ');
@@ -2324,6 +2447,7 @@ function openDetail(e, idx) {
     <div class="detail-body">
       <div class="detail-poster-wrap">
         ${m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="detail-no-poster">${isTV ? '📺' : '🎬'}</div>`}
+        ${m.tmdb_id ? `<button class="trailer-btn" title="Bande-annonce" onclick="playTrailer(event,'${escapeHtml(String(m.tmdb_id))}','${m.media_type === 'tv' ? 'tv' : 'movie'}')">▶</button>` : ''}
       </div>
       <div class="detail-info">
         <div class="detail-title">${isTV ? '📺 ' : ''}${escapeHtml(m.title)}</div>
@@ -2349,6 +2473,66 @@ function openDetail(e, idx) {
   document.getElementById('dmod').classList.add('open');
 }
 function closeDet() { document.getElementById('dmod').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════
+//  BANDE-ANNONCE (vidéos TMDB → YouTube)
+// ══════════════════════════════════════════════════
+const _trailerCache = new Map();
+async function findTrailerKey(tmdbId, type) {
+  const ck = type + ':' + tmdbId;
+  if (_trailerCache.has(ck)) return _trailerCache.get(ck);
+  const pick = list => {
+    const yt = (list || []).filter(v => v.site === 'YouTube' && v.key);
+    const score = v => (v.type === 'Trailer' ? 4 : v.type === 'Teaser' ? 2 : 0) + (v.official ? 1 : 0);
+    return yt.sort((a, b) => score(b) - score(a) || (b.size || 0) - (a.size || 0))[0] || null;
+  };
+  let key = null;
+  // Priorité à la bande-annonce française, sinon l'originale (anglais)
+  for (const lang of ['fr-FR', 'en-US']) {
+    try {
+      const res = await fetch(`https://api.themoviedb.org/3/${type}/${tmdbId}/videos?api_key=${TK}&language=${lang}`);
+      if (!res.ok) continue;
+      const v = pick((await res.json()).results);
+      if (v) { key = v.key; break; }
+    } catch (e) {}
+  }
+  _trailerCache.set(ck, key);
+  return key;
+}
+
+async function playTrailer(ev, tmdbId, type) {
+  if (ev) ev.stopPropagation();
+  const btn = ev && ev.currentTarget;
+  if (btn) { btn.classList.add('loading'); btn.textContent = '…'; }
+  const key = await findTrailerKey(tmdbId, type || 'movie');
+  if (btn) { btn.classList.remove('loading'); btn.textContent = '▶'; }
+  if (!key) {
+    if (btn) { btn.classList.add('none'); btn.title = 'Aucune bande-annonce trouvée'; btn.textContent = '✕'; setTimeout(() => { btn.textContent = '▶'; btn.classList.remove('none'); }, 1800); }
+    return;
+  }
+  let modal = document.getElementById('trailer-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'trailer-modal';
+    modal.innerHTML = '<div class="trailer-box"><button class="trailer-close" title="Fermer (Échap)">✕</button><div class="trailer-frame"></div><a class="trailer-yt" target="_blank" rel="noopener noreferrer">Ouvrir sur YouTube ↗</a></div>';
+    modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.trailer-close')) closeTrailer(); });
+    document.body.appendChild(modal);
+  }
+  modal.querySelector('.trailer-frame').innerHTML =
+    `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0" title="Bande-annonce" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  modal.querySelector('.trailer-yt').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(key);
+  modal.classList.add('open');
+}
+function closeTrailer() {
+  const modal = document.getElementById('trailer-modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.querySelector('.trailer-frame').innerHTML = '';   // coupe le son
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('trailer-modal')?.classList.contains('open')) { e.stopImmediatePropagation(); closeTrailer(); }
+}, true);
+
 
 // ── Versions d'un même film : regroupement + fiche unique avec tous les liens ──
 const QUALITY_ORDER = ['4kr', '4kl', '1r', '1l'];
@@ -2411,6 +2595,7 @@ function openMergedDetail(key) {
     <div class="detail-body">
       <div class="detail-poster-wrap">
         ${m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}">` : `<div class="detail-no-poster">${isTV ? '📺' : '🎬'}</div>`}
+        ${m.tmdb_id ? `<button class="trailer-btn" title="Bande-annonce" onclick="playTrailer(event,'${escapeHtml(String(m.tmdb_id))}','${m.media_type === 'tv' ? 'tv' : 'movie'}')">▶</button>` : ''}
       </div>
       <div class="detail-info">
         <div class="detail-title">${isTV ? '📺 ' : ''}${escapeHtml(m.title)}</div>
