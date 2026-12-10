@@ -1170,6 +1170,44 @@ header {
 .sc-pc-wrap .person-sub { color: #9ca3af; margin-top: 2px; }
 .sc-pc-wrap .grid-major .person-sub { font-size: 0.78rem; }
 .sc-pc-wrap .grid-minor .person-sub { font-size: 0.7rem; }
+/* — Cartes premium — */
+.sc-pc-wrap .pc-premium {
+  position: relative; background: linear-gradient(180deg, #1b1e25 0%, #111318 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.sc-pc-wrap .pc-premium:hover {
+  transform: translateY(-6px);
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(16, 185, 129, 0.15), 0 12px 36px rgba(16, 185, 129, 0.16);
+}
+.sc-pc-wrap .pc-premium .person-poster-wrap { overflow: hidden; }
+.sc-pc-wrap .pc-premium .person-poster-wrap img { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.sc-pc-wrap .pc-premium:hover .person-poster-wrap img { transform: scale(1.05); }
+.sc-pc-wrap .pc-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(8,10,14,0.92) 100%);
+}
+.sc-pc-wrap .pc-pct {
+  position: absolute; top: 9px; right: 9px;
+  font-family: var(--font-mono, ui-monospace, monospace); font-weight: 700; font-size: 0.82rem; letter-spacing: -0.2px;
+  color: #6ee7b7; padding: 3px 8px; border-radius: 99px;
+  background: rgba(6, 30, 22, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.sc-pc-wrap .pc-pct small { font-size: 0.68rem; opacity: 0.8; margin-left: 1px; }
+.sc-pc-wrap .pc-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 11px 9px; }
+.sc-pc-wrap .pc-premium .person-name { font-size: 0.92rem; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
+.sc-pc-wrap .pc-premium .person-sub { font-size: 0.74rem; color: rgba(229, 231, 235, 0.72); margin-top: 1px; }
+.sc-pc-wrap .pc-premium .progress-track { position: relative; height: 3px; background: rgba(255, 255, 255, 0.08); }
+.sc-pc-wrap .pc-premium .progress-fill { background: linear-gradient(90deg, #059669, #34d399); box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
+/* Filmographie complète : touche dorée */
+.sc-pc-wrap .pc-premium.is-complete { border-color: rgba(251, 191, 36, 0.35); }
+.sc-pc-wrap .pc-premium.is-complete .pc-pct { color: #fcd34d; border-color: rgba(251, 191, 36, 0.5); background: rgba(40, 28, 4, 0.72); }
+.sc-pc-wrap .pc-premium.is-complete .progress-fill { background: linear-gradient(90deg, #d97706, #fcd34d); box-shadow: 0 0 10px rgba(252, 211, 77, 0.55); }
+.sc-pc-wrap .pc-premium.is-complete:hover { border-color: rgba(251, 191, 36, 0.6); box-shadow: 0 22px 44px rgba(0,0,0,0.65), 0 12px 36px rgba(251, 191, 36, 0.14); }
+
 .sc-pc-loading { font-size: 0.75rem; color: #9ca3af; margin: 4px 0 0; }
 
 .sc-people-tabs { display: flex; gap: 8px; padding: 1.3rem 2rem 0.9rem; }
@@ -3686,7 +3724,7 @@ function buildSmartCollections() {
 //  COMPLÉTION DES FILMOGRAPHIES (Acteurs / Réalisateurs)
 //  ownedCount = films possédés · totalCount = filmo TMDB (cache 30 j)
 // ═══════════════════════════════════════════════════════════
-const PERSON_TOTALS_KEY = 'cv_person_totals_v1';
+const PERSON_TOTALS_KEY = 'cv_person_totals_v2';
 const PERSON_TOTALS_TTL = 30 * 24 * 3600 * 1000;
 var _scPeopleData = { directors: [], actors: [] };
 var _personTotals = (() => { try { return JSON.parse(localStorage.getItem(PERSON_TOTALS_KEY) || '{}') || {}; } catch (e) { return {}; } })();
@@ -3702,6 +3740,11 @@ function getPersonTotal(id, role) {
   return e.n;
 }
 
+function getPersonPop(id, role) {
+  const e = _personTotals[role + '_' + id];
+  return e && typeof e.pop === 'number' ? e.pop : null;
+}
+
 // Convertit un groupe (buildSmartCollections) au format attendu par renderPeopleCollection
 function scGroupToPerson(g, role) {
   const films = g.films.map(f => typeof f === 'number' ? movies[f] : f).filter(Boolean);
@@ -3710,7 +3753,16 @@ function scGroupToPerson(g, role) {
   if (photo && photo.startsWith('/')) photo = 'https://image.tmdb.org/t/p/w342' + photo;
   const isNumericId = /^\d+$/.test(String(g.id || ''));
   const total = isNumericId ? getPersonTotal(g.id, role) : null;
+  // Notoriété : popularité TMDB de la personne (cache), sinon celle stockée dans les crédits des films
+  let popularity = isNumericId ? getPersonPop(g.id, role) : null;
+  if (popularity == null) {
+    popularity = 0;
+    films.forEach(f => (f._credits || []).forEach(c => {
+      if (String(c.id) === String(g.id) && (c.popularity || 0) > popularity) popularity = c.popularity;
+    }));
+  }
   return {
+    popularity,
     id: g.id,
     name: g.label || g.name || '?',
     photoUrl: photo,
@@ -3732,9 +3784,11 @@ function renderScPeopleCollections() {
 }
 
 async function fetchPersonTotal(id, role) {
-  const res = await fetch(`https://api.themoviedb.org/3/person/${id}/movie_credits?api_key=${TK}&language=en-US`);
+  // Un seul appel : fiche personne (popularité) + filmographie
+  const res = await fetch(`https://api.themoviedb.org/3/person/${id}?api_key=${TK}&language=en-US&append_to_response=movie_credits`);
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  const data = await res.json();
+  const person = await res.json();
+  const data = person.movie_credits || {};
   const today = new Date().toISOString().slice(0, 10);
   const released = m => m.release_date && m.release_date <= today;
   let list;
@@ -3744,7 +3798,7 @@ async function fetchPersonTotal(id, role) {
     // Même règle que la collection : on exclut les rôles de doublage
     list = (data.cast || []).filter(m => released(m) && !/\((voice|voix)\)/i.test(m.character || ''));
   }
-  return new Set(list.map(m => m.id)).size;
+  return { n: new Set(list.map(m => m.id)).size, pop: person.popularity || 0 };
 }
 
 async function fetchMissingPersonTotals() {
@@ -3762,8 +3816,8 @@ async function fetchMissingPersonTotals() {
     while (queue.length) {
       const job = queue.shift();
       try {
-        const n = await fetchPersonTotal(job.id, job.role);
-        _personTotals[job.role + '_' + job.id] = { n, t: Date.now() };
+        const r = await fetchPersonTotal(job.id, job.role);
+        _personTotals[job.role + '_' + job.id] = { n: r.n, pop: r.pop, t: Date.now() };
       } catch (e) { /* on réessaiera à la prochaine ouverture */ }
       done++;
       if (Date.now() - lastRender > 1200) { lastRender = Date.now(); savePersonTotals(); renderScPeopleCollections(); }
@@ -3796,8 +3850,10 @@ function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") 
       const pct = total > 0 ? Math.round((owned / total) * 100) : 0;
       return { ...p, owned, total, pct };
     })
-    // Tri par nombre de films possédés, puis par % en cas d'égalité
-    .sort((a, b) => b.owned - a.owned || b.pct - a.pct || a.name.localeCompare(b.name));
+    // Tri : nombre de films possédés pondéré par la notoriété TMDB
+    // (racine carrée → une star passe devant un inconnu sans écraser le nombre de films)
+    .map(p => ({ ...p, score: p.owned * Math.sqrt((p.popularity || 0) + 0.1) }))
+    .sort((a, b) => b.score - a.score || b.owned - a.owned || a.name.localeCompare(b.name));
 
   // Section +50 % : uniquement les personnes avec plus de 5 films à leur actif (filmo TMDB)
   const MIN_FILMOGRAPHY = 5;
@@ -3811,14 +3867,31 @@ function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") 
     const img = person.photoUrl
       ? `<img src="${esc(person.photoUrl)}" alt="${esc(person.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;person-poster-ph&quot;>🎭</div>'">`
       : `<div class="person-poster-ph">🎭</div>`;
-    const badge = !person.totalKnown ? '…'
-      : (isMajor ? `${person.owned}/${person.total} • ${person.pct}%` : `${person.pct}%`);
     const sub = person.totalKnown ? `${person.owned} / ${person.total} films` : `${person.owned} film${person.owned > 1 ? 's' : ''}`;
+
+    // Carte premium (filmographies avancées)
+    if (isMajor) {
+      const complete = person.pct >= 100;
+      return `
+      <div class="person-card pc-premium${complete ? ' is-complete' : ''}" data-id="${esc(person.id)}" data-k="M${i}">
+        <div class="person-poster-wrap">
+          ${img}
+          <div class="pc-shade"></div>
+          <div class="pc-pct">${complete ? '★ ' : ''}${person.pct}<small>%</small></div>
+          <div class="pc-overlay">
+            <div class="person-name" title="${esc(person.name)}">${esc(person.name)}</div>
+            <div class="person-sub">${sub}</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width: ${Math.min(person.pct, 100)}%;"></div></div>
+      </div>`;
+    }
+
+    // Carte simple (sans pourcentage affiché)
     return `
       <div class="person-card" data-id="${esc(person.id)}" data-k="${isMajor ? 'M' : 'm'}${i}">
         <div class="person-poster-wrap">
           ${img}
-          <div class="completion-badge">${badge}</div>
           <div class="progress-track">
             <div class="progress-fill" style="width: ${Math.min(person.pct, 100)}%;"></div>
           </div>
@@ -3835,7 +3908,7 @@ function renderPeopleCollection(peopleList, containerId, roleLabel = "acteurs") 
   if (majorList.length > 0) {
     html += `
       <div class="collection-section-title">
-        Filmographies avancées (+50 %) <span class="count">(${majorList.length})</span>
+        Filmographies avancées <span class="count">(${majorList.length})</span>
       </div>
       <div class="grid-major">
         ${majorList.map((p, i) => createCardHTML(p, i, true)).join("")}
