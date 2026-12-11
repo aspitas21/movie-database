@@ -1406,6 +1406,14 @@ footer {
   color: var(--text-soft); font-size: 11px; font-weight: 700; cursor: pointer;
   transition: all 0.16s; letter-spacing: 0.4px; text-transform: uppercase;
 }
+/* Fenêtre de connexion admin */
+.login-modal { width: 360px; max-width: calc(100vw - 32px); }
+.login-title { font-family: var(--font-serif); font-size: 20px; color: #fff; margin-bottom: 1rem; }
+.login-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted2); margin: 0.8rem 0 0.35rem; }
+.login-input { width: 100%; padding: 10px 12px; background: var(--s2); border: 1px solid var(--border2); border-radius: 9px; color: #fff; font-size: 14px; outline: none; }
+.login-input:focus { border-color: var(--accent-border); }
+.login-error { min-height: 18px; margin-top: 0.7rem; font-size: 12.5px; color: #f87171; }
+
 /* Outils d'administration : masqués tant que le mot de passe admin n'est pas saisi */
 body:not(.is-admin) .admin-tool { display: none !important; }
 
@@ -1911,9 +1919,13 @@ body:not(.is-admin) .admin-tool { display: none !important; }
 //  CONFIGURATION
 // ══════════════════════════════════════════════════
 const SU = 'https://dnzrpvyeiyxplrcomsuo.supabase.co';
-const SK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuenJwdnllaXl4cGxyY29tc3VvIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3OTUzNjA1MCwiZXhwIjoyMDk1MTEyMDUwfQ.IZUKY4IsWIkk2LDMQTdUORtW3PhdlrlmTsu9Mng7oLA';
+// Clé PUBLIQUE (publishable) : faite pour être visible. La sécurité vient des règles RLS de Supabase.
+const SK = 'sb_publishable_xQ7sFvWkvQnrflE1ZZUzmQ_BxRRro3I';
+// Seul ce compte Supabase peut modifier la base (voir les règles RLS)
+const ADMIN_UID = '03cfbbef-135f-408b-bedb-3bc0f56c4a86';
 const TK = '4dc76b66e8b41dd652e56c6cc3a425ab';
-const H  = { 'Content-Type': 'application/json', 'apikey': SK, 'Authorization': 'Bearer ' + SK };
+// En-têtes Supabase : « Authorization » n'est ajouté qu'une fois connecté (jeton de session)
+const H  = { 'Content-Type': 'application/json', 'apikey': SK };
 
 const QLABEL = { '4kr': '4K Remux', '4kl': '4K Light', '1r': '1080p Remux', '1l': '1080p Light' };
 const QICON  = { '4kr': '💎', '4kl': '✨', '1r': '🍀', '1l': '🎬' };
@@ -2421,7 +2433,7 @@ function openDetail(e, idx) {
       <div class="detail-info">
         <div class="detail-title">${isTV ? '📺 ' : ''}${escapeHtml(m.title)}</div>
         ${year ? `<div class="detail-year">${year}</div>` : ''}
-        <span class="detail-qbadge ${m.quality}">${qi} ${ql}</span>
+        ${m.quality && ql ? `<span class="detail-qbadge ${m.quality}">${qi} ${ql}</span>` : ''}
         <div class="detail-badges">
           ${rating ? `<span class="detail-badge r">${rating}</span>` : ''}
           ${dur    ? `<span class="detail-badge d">⏱ ${dur}</span>` : ''}
@@ -2510,7 +2522,7 @@ function openMergedDetail(key) {
       <div class="detail-info">
         <div class="detail-title">${isTV ? '📺 ' : ''}${escapeHtml(m.title)}</div>
         ${year ? `<div class="detail-year">${year}</div>` : ''}
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">${versions.map(v => `<span class="detail-qbadge ${v.quality}">${QICON[v.quality] || ''} ${QLABEL[v.quality] || v.quality || '?'}</span>`).join('')}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${versions.filter(v => v.quality).map(v => `<span class="detail-qbadge ${v.quality}">${QICON[v.quality] || ''} ${QLABEL[v.quality] || v.quality}</span>`).join('')}</div>
         <div class="detail-badges">
           ${rating ? `<span class="detail-badge r">${rating}</span>` : ''}
           ${dur    ? `<span class="detail-badge d">⏱ ${dur}</span>` : ''}
@@ -3766,6 +3778,8 @@ function setScSearchMode(on) {
 function openSmartCollections() {
   document.getElementById('sc-page').style.display = 'flex';
   setScSearchMode(true);
+  // Un enrichissement tourne encore : on réaffiche sa progression
+  if (enrichRunning) { const eb = document.getElementById('enrich-bar'); if (eb) eb.style.display = 'block'; }
   buildSmartCollections();
   const q = document.getElementById('sb')?.value || '';
   if (q) filterScGroups(q);
@@ -3806,9 +3820,9 @@ function closeSmartCollections() {
   document.getElementById('sc-page').style.display = 'none';
   setScSearchMode(false);
   setNavActive(null);
+  // On masque la barre, mais l'enrichissement en cours continue (et reste verrouillé)
   const enrichBar = document.getElementById('enrich-bar');
   if (enrichBar) enrichBar.style.display = 'none';
-  enrichRunning = false;
 }
 // ── Sagas : fusion des doublons + affiche de repli ─────────────────
 // Nom normalisé : sans emoji, accents, « collection », « saga », articles…
@@ -4711,6 +4725,19 @@ async function updM(idx, m) {
   } catch(e) { ss('error', 'Erreur de mise à jour'); }
 }
 
+// Après une suppression, les positions des films dans la liste changent :
+// on referme la page détail (réalisateur / saga / versions) et on reconstruit Collections
+function refreshAfterDelete() {
+  _versionsStore.clear();
+  const detail = document.getElementById('sc-detail-page');
+  if (detail && detail.style.display !== 'none' && detail.style.display !== '') {
+    detail.style.display = 'none';
+    if (_versionsOrigin) _versionsOrigin = false;
+    else document.getElementById('sc-page').style.display = 'flex';
+  }
+  if (document.getElementById('sc-page').style.display === 'flex') buildSmartCollections();
+}
+
 async function delM(idx) {
   const id = movies[idx]._id;
   ss('loading', 'Suppression...');
@@ -4719,7 +4746,7 @@ async function delM(idx) {
     if (!r.ok) throw new Error();
     movies.splice(idx, 1);
     ss('ok', 'Synchronisé');
-    render(); closeModal();
+    render(); closeModal(); refreshAfterDelete();
   } catch(e) { ss('error', 'Erreur de suppression'); }
 }
 
@@ -4746,26 +4773,145 @@ function safeUrl(url) {
 // ══════════════════════════════════════════════════
 //  ADMIN MODE
 // ══════════════════════════════════════════════════
-let isAdmin = sessionStorage.getItem('cv_admin') === '1';
+// Connexion via Supabase Auth (email + mot de passe). La session est gardée dans le navigateur
+// et renouvelée automatiquement ; seul le compte ADMIN_UID peut écrire (règles RLS).
+let isAdmin = false;
+let _session = null;
+let _refreshTimer = null;
+const SESSION_KEY = 'cv_admin_session';
 
-function hashStr(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = Math.imul(31, h) + str.charCodeAt(i) | 0;
-  return Math.abs(h).toString(16);
+function setSession(sess) {
+  _session = sess;
+  clearTimeout(_refreshTimer);
+  if (sess && sess.access_token && sess.user && sess.user.id === ADMIN_UID) {
+    H['Authorization'] = 'Bearer ' + sess.access_token;
+    isAdmin = true;
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) {}
+    // Renouvelle le jeton 2 minutes avant son expiration
+    const msLeft = (sess.expires_at * 1000) - Date.now() - 120000;
+    _refreshTimer = setTimeout(refreshSession, Math.max(msLeft, 5000));
+  } else {
+    delete H['Authorization'];
+    isAdmin = false;
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  applyAdminMode();
 }
-const ADMIN_PWD_HASH = hashStr('Elpanda');
+
+function normalizeSession(data) {
+  if (!data || !data.access_token) return null;
+  return {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+    user: data.user ? { id: data.user.id, email: data.user.email } : null
+  };
+}
+
+async function signIn(email, password) {
+  const r = await fetch(`${SU}/auth/v1/token?grant_type=password`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SK },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error_description || data.msg || 'Identifiants incorrects');
+  const sess = normalizeSession(data);
+  if (!sess || !sess.user || sess.user.id !== ADMIN_UID) throw new Error("Ce compte n'est pas administrateur.");
+  setSession(sess);
+}
+
+async function refreshSession() {
+  const rt = _session && _session.refresh_token;
+  if (!rt) return setSession(null);
+  try {
+    const r = await fetch(`${SU}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SK },
+      body: JSON.stringify({ refresh_token: rt })
+    });
+    if (!r.ok) throw new Error('refresh ' + r.status);
+    setSession(normalizeSession(await r.json()));
+  } catch (e) {
+    console.warn('Session admin expirée', e);
+    setSession(null);
+  }
+}
+
+async function signOut() {
+  const token = _session && _session.access_token;
+  setSession(null);
+  if (token) {
+    try { await fetch(`${SU}/auth/v1/logout`, { method: 'POST', headers: { 'apikey': SK, 'Authorization': 'Bearer ' + token } }); } catch (e) {}
+  }
+}
+
+// Restaure la session au chargement (et la renouvelle si elle a expiré)
+function restoreSession() {
+  let sess = null;
+  try { sess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+  try { sessionStorage.removeItem('cv_admin'); } catch (e) {}   // ancien système
+  if (!sess || !sess.user || sess.user.id !== ADMIN_UID) return;
+  _session = sess;
+  if (sess.expires_at * 1000 - Date.now() < 120000) refreshSession();
+  else setSession(sess);
+}
+// Au retour sur l'onglet (ordinateur en veille…), on vérifie que le jeton est encore valable
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && _session && _session.expires_at * 1000 - Date.now() < 120000) refreshSession();
+});
+
+// ── Fenêtre de connexion ──
+function openLoginModal() {
+  let m = document.getElementById('login-mod');
+  if (!m) {
+    m = document.createElement('div');
+    m.className = 'mbg'; m.id = 'login-mod';
+    m.innerHTML = `
+      <form class="modal login-modal" onsubmit="submitLogin(event)" autocomplete="on">
+        <div class="login-title">🔒 Connexion admin</div>
+        <label class="login-label" for="login-email">Email</label>
+        <input class="login-input" id="login-email" name="email" type="email" autocomplete="username" required>
+        <label class="login-label" for="login-pwd">Mot de passe</label>
+        <input class="login-input" id="login-pwd" name="password" type="password" autocomplete="current-password" required>
+        <div class="login-error" id="login-error"></div>
+        <div class="modal-actions" style="margin-top:1.2rem">
+          <div></div>
+          <div class="modal-actions-right">
+            <button type="button" class="btn-cancel" onclick="closeLoginModal()">Annuler</button>
+            <button type="submit" class="btn-save" id="login-submit">Se connecter</button>
+          </div>
+        </div>
+      </form>`;
+    m.addEventListener('click', e => { if (e.target === m) closeLoginModal(); });
+    document.body.appendChild(m);
+  }
+  document.getElementById('login-error').textContent = '';
+  document.getElementById('login-pwd').value = '';
+  m.classList.add('open');
+  setTimeout(() => {
+    const em = document.getElementById('login-email');
+    (em.value ? document.getElementById('login-pwd') : em).focus();
+  }, 50);
+}
+function closeLoginModal() { document.getElementById('login-mod')?.classList.remove('open'); }
+
+async function submitLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('login-submit');
+  const err = document.getElementById('login-error');
+  btn.disabled = true; btn.textContent = 'Connexion…'; err.textContent = '';
+  try {
+    await signIn(document.getElementById('login-email').value.trim(), document.getElementById('login-pwd').value);
+    closeLoginModal();
+  } catch (ex) {
+    err.textContent = /invalid/i.test(ex.message) ? 'Email ou mot de passe incorrect.' : ex.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Se connecter';
+  }
+}
 
 function checkAdmin() {
   if (isAdmin) return true;
-  const pwd = prompt('Mot de passe administrateur :');
-  if (!pwd) return false;
-  if (hashStr(pwd) === ADMIN_PWD_HASH) {
-    isAdmin = true;
-    sessionStorage.setItem('cv_admin', '1');
-    applyAdminMode();
-    return true;
-  }
-  alert('Mot de passe incorrect.');
+  openLoginModal();
   return false;
 }
 
@@ -4782,13 +4928,9 @@ function applyAdminMode() {
 
 function toggleAdmin() {
   if (isAdmin) {
-    if (confirm('Se déconnecter du mode admin ?')) {
-      isAdmin = false;
-      sessionStorage.removeItem('cv_admin');
-      applyAdminMode();
-    }
+    if (confirm('Se déconnecter du mode admin ?')) signOut();
   } else {
-    checkAdmin();
+    openLoginModal();
   }
 }
 
@@ -4943,9 +5085,11 @@ async function deleteMovieRemote(m) {
   }
   const idx = movies.indexOf(m);
   if (idx >= 0) movies.splice(idx, 1);
+  refreshAfterDelete();
   return true;
 }
 
+restoreSession();
 applyAdminMode();
 load();
 
