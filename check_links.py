@@ -621,6 +621,7 @@ header {
 
 
 
+.ver-tag { text-align: center; font-size: 10px; letter-spacing: .08em; color: rgba(255,255,255,0.22); padding: 10px 0 14px; }
 /* Watchlist Letterboxd */
 .wl-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .wl-stat { background: rgba(255,255,255,0.04); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--muted2); }
@@ -1711,6 +1712,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
     </button>
   </div>
 </footer>
+<div class="ver-tag">CinéVault v5.4</div>
 
 <!-- ═══ FILMOGRAPHIE MODAL (ACTORS STANDALONE) ═══ -->
 <div class="mbg" id="fmod">
@@ -4065,7 +4067,8 @@ function buildSmartCollections() {
   });
   const sagaGroups = mergeSagaGroups(Object.values(universeMap))
     .filter(g => g._sagaFiche || g.films.length >= 2)
-    .sort((a,b) => (b.films.length||0) - (a.films.length||0));
+    // Tri par popularité du film le PLUS populaire de la saga (pas la somme), puis nb de films, puis nom
+    .sort((a,b) => maxPop(b) - maxPop(a) || (b.films.length||0) - (a.films.length||0) || String(a.name).localeCompare(String(b.name)));
   
   // Trier acteurs et réalisateurs par nombre de films décroissant
   actorGroups.sort((a,b) => (b.films.length||0) - (a.films.length||0));
