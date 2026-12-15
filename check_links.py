@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 
 # Connexion directe à ton site CinéVault (Supabase)
 SU = "https://dnzrpvyeiyxplrcomsuo.supabase.co"
-SK = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuenJwdnllaXl4cGxyY29tc3VvIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3OTUzNjA1MCwiZXhwIjoyMDk1MTEyMDUwfQ.IZUKY4IsWIkk2LDMQTdUORtW3PhdlrlmTsu9Mng7oLA"
+SK = "sb_publishable_xQ7sFvWkvQnrflE1ZZUzmQ_BxRRro3I"  # clé publique (lecture seule via RLS)
 
 FICHIER_RAPPORT = "dead_links.json"
 CONCURRENCE_MAX = 10  # 10 onglets en parallèle (2x plus rapide)
@@ -46,7 +46,6 @@ def recuperer_films_supabase():
         url = f"{SU}/rest/v1/movies?select=*&order=created_at.asc&limit=1000&offset={offset}"
         req = urllib.request.Request(url, headers={
             "apikey": SK,
-            "Authorization": f"Bearer {SK}",
             "Content-Type": "application/json"
         })
         with urllib.request.urlopen(req) as resp:
