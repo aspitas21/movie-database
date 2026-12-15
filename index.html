@@ -620,6 +620,17 @@ header {
 .rt-badge { font-size: 9.5px; font-weight: 700; color: #ff6b4a; margin-left: 3px; }
 
 
+
+/* Watchlist Letterboxd */
+.wl-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.wl-stat { background: rgba(255,255,255,0.04); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--muted2); }
+.wl-stat b { display: block; font-size: 20px; color: #fff; font-family: var(--font-serif); }
+.wl-sec { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted2); margin: 10px 0 2px; }
+.wl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 9px; font-size: 13px; }
+.wl-row a { color: #00e0a6; text-decoration: none; font-size: 12px; white-space: nowrap; }
+.wl-row small { color: var(--muted2); margin-left: 6px; }
+.wl-empty { color: var(--muted2); font-size: 13px; line-height: 1.6; }
+
 /* Horizontal Letterboxd List Banner */
 .lbd-list-banner {
   display: flex;
@@ -1533,8 +1544,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
   </nav>
   <div class="search-wrap" id="search-wrap">
     <span class="search-icon">🔍</span>
-    <input class="search-input" type="text" id="sb" placeholder="Rechercher un film, une série, un genre…" oninput="onHeaderSearch(this.value)" onfocus="if(!scSearchMode)showGenreDropdown()" onblur="setTimeout(hideGenreDropdown,200)">
-    <div class="genre-dropdown" id="genre-dropdown" style="display:none;"></div>
+    <input class="search-input" type="text" id="sb" placeholder="Rechercher un film, une série, un genre…" oninput="onHeaderSearch(this.value)">
   </div>
   <div class="hdr-right">
     <div class="sync-badge">
@@ -1567,6 +1577,8 @@ body:not(.is-admin) .admin-tool { display: none !important; }
   <button class="chip" data-q="1r"  onclick="setFilter('1r',this)">🍀 1080p Remux <span class="chip-count" id="cnt-1r"></span></button>
   <button class="chip" data-q="1l"  onclick="setFilter('1l',this)">🎬 1080p Light <span class="chip-count" id="cnt-1l"></span></button>
   <div class="bar-sep"></div>
+
+  <button class="chip" id="wl-chip" style="display:none" onclick="toggleWatchlistOnly()" title="Films de ma watchlist Letterboxd que j'ai déjà">🎞 Ma watchlist <span class="chip-count" id="cnt-wl"></span></button>
 
   <!-- Année -->
   <div class="dd-wrap">
@@ -1688,6 +1700,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
   <button class="btn-footer" onclick="document.getElementById('import-file').click()">⬆ Importer JSON</button>
   <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
   <button class="btn-footer" style="color:#00e0a6;border-color:rgba(0,224,166,0.25)" onclick="exportLetterboxd()">🎞 Letterboxd CSV</button>
+  <button class="btn-footer admin-tool" style="color:#00e0a6;border-color:rgba(0,224,166,0.25)" onclick="openWatchlistModal()">🎞 Ma watchlist</button>
   <button class="btn-footer" style="color:#60a5fa;border-color:rgba(96,165,250,0.25)" onclick="syncPopularity()" id="sync-pop-btn">📈 Sync Popularité</button>
   <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <button id="dead-links-widget" class="btn-footer btn-footer-dead" onclick="document.getElementById('dead-links-modal').style.display='flex'">
@@ -1894,6 +1907,24 @@ body:not(.is-admin) .admin-tool { display: none !important; }
   </div>
 </div>
 
+<!-- ═══ MODAL WATCHLIST LETTERBOXD ═══ -->
+<div id="wl-modal" class="util-modal-backdrop">
+  <div class="util-modal-box">
+    <div class="util-modal-hdr">
+      <div>
+        <div class="util-modal-title">🎞 Ma watchlist Letterboxd</div>
+        <div id="wl-sub" class="util-modal-sub"></div>
+      </div>
+      <div class="util-modal-actions">
+        <button class="util-danger-btn" id="wl-clear-btn" style="display:none;" onclick="clearWatchlist()">🗑 Retirer</button>
+        <button class="util-close-btn" onclick="document.getElementById('wl-modal').style.display='none'">✕</button>
+      </div>
+    </div>
+    <div id="wl-body" class="util-modal-list"></div>
+    <input type="file" id="wl-file" accept=".csv,text/csv" style="display:none" onchange="importWatchlist(this)">
+  </div>
+</div>
+
 <!-- ═══ MODAL SUPPRESSION VRAIS DOUBLONS ═══ -->
 
 <div id="dupes-modal" class="util-modal-backdrop">
@@ -2008,7 +2039,7 @@ function navTo(key) {
 
 function setFilter(f, btn) {
   if (f === '') {
-    filts.clear();
+    filts.clear(); wlOnly = false;
     document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.documentElement.style.setProperty('--bg-glow', BG_GLOWS['']);
@@ -2259,7 +2290,7 @@ function searchScore(m, rawQ) {
 }
 
 function render() {
-  updGenres(); updCounts(); renderRecent();
+  updGenres(); updCounts(); renderRecent(); updWlChip();
   const lbdBanner = document.getElementById('lbd-films-banner');
   if (lbdBanner) lbdBanner.style.display = (mediaFilt === 'tv') ? 'none' : 'flex';
   const q  = document.getElementById('sb').value.toLowerCase().trim();
@@ -2273,6 +2304,7 @@ function render() {
   else                   list = list.filter(m => !m.media_type || m.media_type === 'movie' || m.media_type === 'collection' || m.media_type === 'saga');
   if (genreInc.size > 0) list = list.filter(m => [...genreInc].every(g => (m.tags||[]).includes(g)));
   if (genreExc.size > 0) list = list.filter(m => [...genreExc].every(g => !(m.tags||[]).includes(g)));
+  if (wlOnly && wlList.length) list = list.filter(m => wlMatchIdx(m) >= 0);
   // Recherche : titre, acteurs / réalisateurs, genres, tolérante aux fautes de frappe
   let _searchScores = null;
   if (q) {
@@ -3766,7 +3798,6 @@ function setScSearchMode(on) {
     _libSearchSaved = sb.value;          // on garde la recherche films de côté
     sb.value = '';
     sb.placeholder = SB_PLACEHOLDER_SC;
-    hideGenreDropdown();
   } else {
     sb.value = _libSearchSaved;          // et on la restaure en revenant
     sb.placeholder = SB_PLACEHOLDER_LIB;
@@ -4608,6 +4639,146 @@ async function importFilmo() {
 // ══════════════════════════════════════════════════
 //  EXPORT / IMPORT
 // ══════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════
+//  WATCHLIST LETTERBOXD (import du watchlist.csv exporté depuis Letterboxd)
+// ══════════════════════════════════════════════════
+var wlList = [], wlIndex = new Map(), wlOnly = false, _wlCache = new WeakMap();
+function loadWatchlist() {
+  try { wlList = JSON.parse(localStorage.getItem('cv_letterboxd_watchlist') || '[]'); } catch (e) { wlList = []; }
+  if (!Array.isArray(wlList)) wlList = [];
+  buildWlIndex();
+}
+function buildWlIndex() {
+  wlIndex = new Map(); _wlCache = new WeakMap();
+  wlList.forEach((w, i) => {
+    const k = normFilmTitle(w.name);
+    if (!k) return;
+    if (!wlIndex.has(k)) wlIndex.set(k, []);
+    wlIndex.get(k).push(i);
+  });
+}
+// Index de l'entrée de watchlist correspondant à ce film (titre + année ±1), ou -1
+function wlMatchIdx(m) {
+  if (!wlList.length || m.media_type === 'tv') return -1;
+  if (_wlCache.has(m)) return _wlCache.get(m);
+  const y = parseInt((m.release_date || '').slice(0, 4)) || 0;
+  let found = -1;
+  for (const t of [m.title, m.original_title]) {
+    const c = wlIndex.get(normFilmTitle(t));
+    if (!c) continue;
+    for (const i of c) {
+      const wy = wlList[i].year;
+      if (!wy || !y || Math.abs(wy - y) <= 1) { found = i; break; }
+    }
+    if (found >= 0) break;
+  }
+  _wlCache.set(m, found);
+  return found;
+}
+function wlMatchedSet() {
+  const set = new Set();
+  movies.forEach(m => { const i = wlMatchIdx(m); if (i >= 0) set.add(i); });
+  return set;
+}
+function updWlChip() {
+  const chip = document.getElementById('wl-chip');
+  if (!chip) return;
+  chip.style.display = wlList.length ? '' : 'none';
+  chip.classList.toggle('active', wlOnly);
+  const c = document.getElementById('cnt-wl');
+  if (c && wlList.length) c.textContent = wlMatchedSet().size;
+}
+function toggleWatchlistOnly() {
+  wlOnly = !wlOnly;
+  render();
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.some(x => x !== '')) rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  row.push(cur);
+  if (row.some(x => x !== '')) rows.push(row);
+  return rows;
+}
+function importWatchlist(input) {
+  const f = input.files && input.files[0];
+  input.value = '';
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const rows = parseCsv(String(rd.result || '').replace(/^﻿/, ''));
+    const head = (rows[0] || []).map(h => h.trim().toLowerCase());
+    const iN = head.indexOf('name'), iY = head.indexOf('year'), iU = head.indexOf('letterboxd uri');
+    if (iN < 0) { alert('Fichier non reconnu : il faut le watchlist.csv exporté depuis Letterboxd (colonnes Date, Name, Year, Letterboxd URI).'); return; }
+    wlList = rows.slice(1).map(r => ({
+      name: (r[iN] || '').trim(),
+      year: parseInt(r[iY]) || 0,
+      uri: iU >= 0 ? (r[iU] || '').trim() : ''
+    })).filter(w => w.name);
+    try { localStorage.setItem('cv_letterboxd_watchlist', JSON.stringify(wlList)); } catch (e) {}
+    buildWlIndex();
+    renderWatchlistModal();
+    render();
+  };
+  rd.readAsText(f);
+}
+function clearWatchlist() {
+  if (!confirm('Retirer la watchlist importée de ce navigateur ?')) return;
+  wlList = []; wlOnly = false;
+  try { localStorage.removeItem('cv_letterboxd_watchlist'); } catch (e) {}
+  buildWlIndex();
+  renderWatchlistModal();
+  render();
+}
+function openWatchlistModal() {
+  renderWatchlistModal();
+  document.getElementById('wl-modal').style.display = 'flex';
+}
+function renderWatchlistModal() {
+  const body = document.getElementById('wl-body');
+  const sub = document.getElementById('wl-sub');
+  const clr = document.getElementById('wl-clear-btn');
+  if (!body) return;
+  const importBtn = `<button class="btn-footer" style="color:#00e0a6;border-color:rgba(0,224,166,0.25);align-self:flex-start" onclick="document.getElementById('wl-file').click()">⬆ Importer watchlist.csv</button>`;
+  if (!wlList.length) {
+    sub.textContent = 'Compare ta watchlist avec ta bibliothèque';
+    clr.style.display = 'none';
+    body.innerHTML = `<div class="wl-empty">1. Sur Letterboxd : <b>Settings → Import &amp; Export → Export your data</b>.<br>2. Dézippe le fichier reçu et prends <b>watchlist.csv</b>.<br>3. Importe-le ici. Il reste stocké dans ce navigateur uniquement.</div>${importBtn}`;
+    return;
+  }
+  clr.style.display = '';
+  const matched = wlMatchedSet();
+  const common = [], missing = [];
+  wlList.forEach((w, i) => (matched.has(i) ? common : missing).push(w));
+  sub.textContent = `${wlList.length} films dans ta watchlist`;
+  const row = (w, withLink) => `<div class="wl-row"><span>${escapeHtml(w.name)}<small>${w.year || ''}</small></span>${withLink && safeUrl(w.uri) ? `<a href="${safeUrl(w.uri)}" target="_blank" rel="noopener noreferrer">Letterboxd ↗</a>` : ''}</div>`;
+  body.innerHTML = `
+    <div class="wl-stats">
+      <div class="wl-stat"><b>${common.length}</b>en commun</div>
+      <div class="wl-stat"><b>${missing.length}</b>pas encore dans la bibliothèque</div>
+      <div class="wl-stat"><b>${Math.round(common.length / wlList.length * 100)}%</b>de ta watchlist</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">${importBtn}
+      <button class="btn-footer" onclick="document.getElementById('wl-modal').style.display='none';if(!wlOnly)toggleWatchlistOnly();">Voir les films en commun</button></div>
+    <div class="wl-sec">En commun (${common.length})</div>
+    ${common.map(w => row(w, false)).join('') || '<div class="wl-empty">Aucun film en commun.</div>'}
+    <div class="wl-sec">Pas dans la bibliothèque (${missing.length})</div>
+    ${missing.map(w => row(w, true)).join('') || '<div class="wl-empty">Tout ce qui est dans ta watchlist est déjà là 🎉</div>'}`;
+}
+
 function exportLetterboxd() {
   const rows = ['Title,Year,tmdbID,WatchedDate,Rating10,Rewatch,Tags,Notes'];
   movies.forEach(m => {
@@ -5090,6 +5261,7 @@ async function deleteMovieRemote(m) {
 }
 
 restoreSession();
+loadWatchlist();
 applyAdminMode();
 load();
 
@@ -5226,28 +5398,7 @@ window.addEventListener('scroll', () => {
   if (btn) btn.classList.toggle('visible', window.scrollY > 300);
 });
 
-// ── Genre dropdown ──────────────────────────────
-function showGenreDropdown() {
-  const dd = document.getElementById('genre-dropdown');
-  if (!dd) return;
-  const all = new Set();
-  movies.forEach(m => (m.tags||[]).forEach(t => all.add(t)));
-  if (!all.size) return;
-  dd.innerHTML = '<div class="genre-dropdown-title">Genres</div><div class="genre-dropdown-chips" id="gd-chips"></div>';
-  const chips = document.getElementById('gd-chips');
-  [...all].sort().forEach(g => {
-    const btn = document.createElement('button');
-    btn.className = 'genre-dropdown-chip' + (genreInc.has(g) ? ' inc' : genreExc.has(g) ? ' exc' : '');
-    btn.textContent = g;
-    btn.onmousedown = (e) => { e.preventDefault(); toggleGenre(g); showGenreDropdown(); updateActiveGenreBar(); };
-    chips.appendChild(btn);
-  });
-  dd.style.display = 'block';
-}
-function hideGenreDropdown() {
-  const dd = document.getElementById('genre-dropdown');
-  if (dd) dd.style.display = 'none';
-}
+// ── Barre des genres actifs ──
 function updateActiveGenreBar() {
   const bar = document.getElementById('active-genre-bar');
   if (!bar) return;
@@ -5612,7 +5763,6 @@ document.addEventListener('keydown', e => {
     if (sb) { sb.focus(); sb.select(); }
   } else if (e.key === 'Escape') {
     closeAllDD();
-    hideGenreDropdown();
     if (document.getElementById('dmod')?.classList.contains('open')) closeDet();
     else if (document.getElementById('rmod')?.classList.contains('open')) closeRnd();
     else if (document.getElementById('fmod')?.classList.contains('open')) closeFilmo();
