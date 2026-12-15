@@ -621,6 +621,7 @@ header {
 
 
 
+.ver-tag { text-align: center; font-size: 10px; letter-spacing: .08em; color: rgba(255,255,255,0.22); padding: 10px 0 14px; }
 /* Watchlist Letterboxd */
 .wl-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .wl-stat { background: rgba(255,255,255,0.04); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--muted2); }
@@ -1711,6 +1712,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
     </button>
   </div>
 </footer>
+<div class="ver-tag">CinéVault v5.4</div>
 
 <!-- ═══ FILMOGRAPHIE MODAL (ACTORS STANDALONE) ═══ -->
 <div class="mbg" id="fmod">
@@ -3875,6 +3877,10 @@ function mergeSagaGroups(groups) {
   const byKey = {};
   const link = (key, i) => { if (!key) return; if (byKey[key] == null) byKey[key] = i; else unite(byKey[key], i); };
 
+  // person_id = identifiant d'un ACTEUR/réalisateur pour les films venant d'une fiche Collection :
+  // on ne s'en sert que s'il correspond réellement à une fiche Saga, sinon toutes les sagas
+  // d'un même acteur (ex. De Niro) seraient collées ensemble.
+  const sagaFicheIds = new Set(movies.filter(m => m.media_type === 'saga' && m.tmdb_id).map(m => String(m.tmdb_id)));
   groups.forEach((g, i) => {
     const colId = g.tmdbCollectionId || (g._sagaFiche && g._sagaFiche.tmdb_id);
     if (colId) link('col:' + String(colId), i);
@@ -3882,7 +3888,7 @@ function mergeSagaGroups(groups) {
     if (n) link('name:' + n, i);
     g.films.forEach(f => {
       const sid = f.saga_id || f.person_id;
-      if (sid) link('col:' + String(sid), i);
+      if (sid && sagaFicheIds.has(String(sid))) link('col:' + String(sid), i);
     });
   });
   // Un film présent dans deux groupes (ex. fiche Saga + collection TMDB) = même saga
@@ -4061,7 +4067,8 @@ function buildSmartCollections() {
   });
   const sagaGroups = mergeSagaGroups(Object.values(universeMap))
     .filter(g => g._sagaFiche || g.films.length >= 2)
-    .sort((a,b) => (b.films.length||0) - (a.films.length||0));
+    // Tri par popularité du film le PLUS populaire de la saga (pas la somme), puis nb de films, puis nom
+    .sort((a,b) => maxPop(b) - maxPop(a) || (b.films.length||0) - (a.films.length||0) || String(a.name).localeCompare(String(b.name)));
   
   // Trier acteurs et réalisateurs par nombre de films décroissant
   actorGroups.sort((a,b) => (b.films.length||0) - (a.films.length||0));
