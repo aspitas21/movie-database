@@ -1712,7 +1712,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
     </button>
   </div>
 </footer>
-<div class="ver-tag">CinéVault v5.4</div>
+<div class="ver-tag">CinéVault v5.6</div>
 
 <!-- ═══ FILMOGRAPHIE MODAL (ACTORS STANDALONE) ═══ -->
 <div class="mbg" id="fmod">
@@ -3912,17 +3912,16 @@ function mergeSagaGroups(groups) {
     list.sort((a, b) => uniqueCount(b) - uniqueCount(a) || (b.poster ? 1 : 0) - (a.poster ? 1 : 0));
     const base = list[0];
     const merged = { ...base, films: [] };
-    const seen = new Set();
+    const seen = new Set();   // on garde TOUTES les versions (4K, 1080p…) d'un film, sans doublon d'une même fiche
     list.forEach(g => g.films.forEach(f => {
-      const k = sagaFilmKey(f);
-      if (seen.has(k)) return;
-      seen.add(k); merged.films.push(f);
+      if (seen.has(f)) return;
+      seen.add(f); merged.films.push(f);
     }));
     if (!merged.poster) merged.poster = (list.find(g => g.poster) || {}).poster || null;
     if (!merged.tmdbCollectionId) merged.tmdbCollectionId = (list.find(g => g.tmdbCollectionId) || {}).tmdbCollectionId || null;
     if (!merged._sagaFiche) merged._sagaFiche = (list.find(g => g._sagaFiche) || {})._sagaFiche;
-    // Pas d'affiche : celle du premier film (par date de sortie)
-    if (!merged.poster && merged.films.length) {
+    // Affiche de la saga = celle du PREMIER film (par date de sortie) ; à défaut, celle de la collection
+    if (merged.films.length) {
       const first = [...merged.films]
         .filter(f => f.poster)
         .sort((a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999'))[0];
@@ -4042,16 +4041,7 @@ function buildSmartCollections() {
   });
 
   // --- Filtrage et tri ---
-  // Dédupliquer les films dans chaque groupe saga
-  Object.values(universeMap).forEach(g => {
-    const seen = new Set();
-    g.films = g.films.filter(m => {
-      const key = m.tmdb_id || m.title;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  });
+  // (les versions multiples d'un même film restent toutes dans le groupe : la page détail les regroupe en une carte)
 
   const maxPop = g => Math.max(...g.films.map(m => m.popularity || 0), 0);
   const actorGroups    = Object.values(actorMap).filter(g => g.films.length >= 3).sort((a,b) => maxPop(b) - maxPop(a));
@@ -4065,10 +4055,11 @@ function buildSmartCollections() {
     if (alreadyExists) return;
     universeMap[key] = { name: m.title, films: [], poster: m.poster || null, _sagaFiche: m };
   });
+  const uniqFilms = g => new Set(g.films.map(sagaFilmKey)).size;
   const sagaGroups = mergeSagaGroups(Object.values(universeMap))
-    .filter(g => g._sagaFiche || g.films.length >= 2)
+    .filter(g => g._sagaFiche || uniqFilms(g) >= 2)
     // Tri par popularité du film le PLUS populaire de la saga (pas la somme), puis nb de films, puis nom
-    .sort((a,b) => maxPop(b) - maxPop(a) || (b.films.length||0) - (a.films.length||0) || String(a.name).localeCompare(String(b.name)));
+    .sort((a,b) => maxPop(b) - maxPop(a) || uniqFilms(b) - uniqFilms(a) || String(a.name).localeCompare(String(b.name)));
   
   // Trier acteurs et réalisateurs par nombre de films décroissant
   actorGroups.sort((a,b) => (b.films.length||0) - (a.films.length||0));
@@ -4413,7 +4404,7 @@ function renderScGroup(g, isPeople = false) {
     imageHtml = '<div class="sc-group-poster-placeholder">' + icon + '</div>';
   }
 
-  const uniqueCount = new Set(films.map(m => m.tmdb_id || m.title)).size;
+  const uniqueCount = countUniqueFilms(films);
   const countLabel = films.length > 0 ? uniqueCount + ' film' + (uniqueCount !== 1 ? 's' : '') + (films.length > uniqueCount ? ' (×'+films.length+')' : '') : '⚡ Saga';
 
   // Infos supplémentaires pour sagas/collections
