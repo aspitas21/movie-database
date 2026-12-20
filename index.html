@@ -622,6 +622,24 @@ header {
 
 
 .ver-tag { text-align: center; font-size: 10px; letter-spacing: .08em; color: rgba(255,255,255,0.22); padding: 10px 0 14px; }
+
+/* Import tableur */
+.imp-paste { width: 100%; min-height: 90px; background: rgba(255,255,255,0.04); border: 1px solid var(--border2); border-radius: 10px; color: var(--text); padding: 10px; font-size: 12px; font-family: inherit; resize: vertical; }
+.imp-scroll { overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+.imp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.imp-table th { position: sticky; top: 0; background: var(--s1); text-align: left; padding: 8px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted2); border-bottom: 1px solid var(--border2); }
+.imp-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.imp-table tr.imp-off { opacity: .45; }
+.imp-th { width: 34px; height: 50px; object-fit: cover; border-radius: 4px; display: block; background: rgba(255,255,255,0.05); }
+.imp-src small, .imp-match small { display: block; color: var(--muted2); font-size: 11px; }
+.imp-match small { display: inline; }
+.imp-id { display: block; margin-top: 3px; width: 90px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; color: var(--muted2); padding: 2px 6px; font-size: 11px; }
+.imp-q { background: rgba(255,255,255,0.05); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); padding: 4px 6px; font-size: 11px; }
+.imp-tag { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10px; margin: 1px 2px 1px 0; border: 1px solid var(--border2); white-space: nowrap; }
+.imp-tag.ok, .imp-tag.new { color: #00e0a6; border-color: rgba(0,224,166,.35); }
+.imp-tag.chk, .imp-tag.ver { color: #fbbf24; border-color: rgba(251,191,36,.35); }
+.imp-tag.low, .imp-tag.none, .imp-tag.dup { color: #f87171; border-color: rgba(248,113,113,.35); }
+
 /* Watchlist Letterboxd */
 .wl-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .wl-stat { background: rgba(255,255,255,0.04); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--muted2); }
@@ -1702,6 +1720,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
   <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
   <button class="btn-footer" style="color:#00e0a6;border-color:rgba(0,224,166,0.25)" onclick="exportLetterboxd()">🎞 Letterboxd CSV</button>
   <button class="btn-footer admin-tool" style="color:#00e0a6;border-color:rgba(0,224,166,0.25)" onclick="openWatchlistModal()">🎞 Ma watchlist</button>
+  <button class="btn-footer" style="color:#fbbf24;border-color:rgba(251,191,36,0.3)" onclick="openImportSheet()">📥 Importer un tableur</button>
   <button class="btn-footer" style="color:#60a5fa;border-color:rgba(96,165,250,0.25)" onclick="syncPopularity()" id="sync-pop-btn">📈 Sync Popularité</button>
   <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <button id="dead-links-widget" class="btn-footer btn-footer-dead" onclick="document.getElementById('dead-links-modal').style.display='flex'">
@@ -1712,7 +1731,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
     </button>
   </div>
 </footer>
-<div class="ver-tag">CinéVault v5.6</div>
+<div class="ver-tag">CinéVault v5.7</div>
 
 <!-- ═══ FILMOGRAPHIE MODAL (ACTORS STANDALONE) ═══ -->
 <div class="mbg" id="fmod">
@@ -1906,6 +1925,23 @@ body:not(.is-admin) .admin-tool { display: none !important; }
       </div>
     </div>
     <div id="dead-links-list" class="util-modal-list"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL IMPORT TABLEUR ═══ -->
+<div id="imp-modal" class="util-modal-backdrop">
+  <div class="util-modal-box" style="max-width:1100px;width:96vw;max-height:90vh;">
+    <div class="util-modal-hdr">
+      <div>
+        <div class="util-modal-title">📥 Importer un tableur</div>
+        <div id="imp-sub" class="util-modal-sub"></div>
+      </div>
+      <div class="util-modal-actions">
+        <button class="util-close-btn" onclick="closeImportSheet()">✕</button>
+      </div>
+    </div>
+    <div id="imp-body" class="util-modal-list"></div>
+    <input type="file" id="imp-file" accept=".csv,.tsv,.txt,text/csv" style="display:none" onchange="impLoadFile(this)">
   </div>
 </div>
 
@@ -4691,7 +4727,8 @@ function toggleWatchlistOnly() {
   wlOnly = !wlOnly;
   render();
 }
-function parseCsv(text) {
+function parseCsv(text, delim) {
+  delim = delim || ',';
   const rows = []; let row = [], cur = '', q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -4699,7 +4736,7 @@ function parseCsv(text) {
       if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
       else cur += c;
     } else if (c === '"') q = true;
-    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === delim) { row.push(cur); cur = ''; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
       row.push(cur); cur = '';
@@ -4775,6 +4812,275 @@ function renderWatchlistModal() {
     ${common.map(w => row(w, false)).join('') || '<div class="wl-empty">Aucun film en commun.</div>'}
     <div class="wl-sec">Pas dans la bibliothèque (${missing.length})</div>
     ${missing.map(w => row(w, true)).join('') || '<div class="wl-empty">Tout ce qui est dans ta watchlist est déjà là 🎉</div>'}`;
+}
+
+// ══════════════════════════════════════════════════
+//  IMPORT D'UN TABLEUR (Google Sheets / Excel exporté en CSV) → films + liens
+// ══════════════════════════════════════════════════
+var impRows = [], impBusy = false;
+
+function openImportSheet() {
+  if (!isAdmin) { checkAdmin(); return; }
+  impRows = [];
+  renderImportSheet();
+  document.getElementById('imp-modal').style.display = 'flex';
+}
+function closeImportSheet() {
+  if (impBusy && !confirm('Un import est en cours. Fermer quand même ?')) return;
+  document.getElementById('imp-modal').style.display = 'none';
+}
+
+// Qualité devinée depuis le texte (et la taille en Go en dernier recours)
+function impGuessQuality(text, sizeGb) {
+  const t = String(text || '').toLowerCase();
+  const is4k = /2160p|\b4k\b|\buhd\b/.test(t), remux = /remux/.test(t);
+  if (is4k) return (remux || sizeGb >= 45) ? '4kr' : '4kl';
+  if (remux) return sizeGb >= 45 ? '4kr' : '1r';
+  if (/1080p|720p|bluray|blu-ray|bdrip|web-?dl|webrip|hdrip|dvdrip/.test(t)) return '1l';
+  if (sizeGb >= 45) return '4kr';
+  if (sizeGb >= 15) return '1r';
+  return '1l';
+}
+// « Certified Copy (2010) BluRay REMUX » → { title:'Certified Copy', year:2010 }
+function impCleanTitle(raw) {
+  let t = String(raw || '').trim();
+  let year = 0;
+  const ym = t.match(/[\(\[]\s*((?:18|19|20)\d{2})\s*[\)\]]/);
+  if (ym) {
+    year = parseInt(ym[1]);
+    const before = t.slice(0, ym.index).trim();
+    t = before.length >= 2 ? before : t.replace(ym[0], ' ');   // le titre s'arrête à l'année : « Film (2010) BluRay REMUX » → « Film »
+  }
+  t = t.replace(/\b(blu-?ray|bdrip|remux|2160p|1080p|720p|480p|4k|uhd|web-?dl|webrip|hdrip|dvdrip|hdr10?\+?|hdr|dv|dolby vision|x26[45]|h\.?26[45]|hevc|avc|atmos|dts(-hd)?( ma)?|truehd|aac|ac3|multi|vostfr|criterion( collection)?)\b/gi, ' ');
+  t = t.replace(/[\(\[][^\)\]]*[\)\]]/g, m => /^[\(\[]\s*$/.test(m) ? '' : ' ');   // parenthèses restantes (infos annexes)
+  t = t.replace(/\s{2,}/g, ' ').replace(/[\s\-–—:,.]+$/g, '').trim();
+  return { title: t, year };
+}
+function impParseSheet(text) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  const firstLines = text.split(/\r?\n/).slice(0, 6).join('\n');
+  const delim = (firstLines.match(/\t/g) || []).length > (firstLines.match(/,/g) || []).length ? '\t' : ',';
+  const rows = parseCsv(text, delim);
+  const lc = r => r.map(c => String(c || '').trim().toLowerCase());
+  let hi = -1;
+  for (let i = 0; i < Math.min(rows.length, 8); i++) {
+    const r = lc(rows[i]);
+    if (r.some(c => /^(film( name)?|title|titre|name|nom|movie)\b/.test(c)) && r.some(c => /link|lien|url/.test(c))) { hi = i; break; }
+  }
+  let iName = 0, iYear = -1, iUrl = -1, iSize = -1, iDir = -1, start = 0;
+  if (hi >= 0) {
+    const h = lc(rows[hi]);
+    iName = h.findIndex(c => /^(film( name)?|title|titre|name|nom|movie)\b/.test(c));
+    iYear = h.findIndex(c => /^(year|année|annee)\b/.test(c));
+    iUrl  = h.findIndex(c => /link|lien|url/.test(c));
+    iSize = h.findIndex(c => /size|taille/.test(c));
+    iDir  = h.findIndex(c => /director|réalisateur|realisateur/.test(c));
+    start = hi + 1;
+  } else {
+    const sample = rows.slice(0, 30);
+    const cols = Math.max(...sample.map(r => r.length), 0);
+    let best = -1, bestN = 0;
+    for (let c = 0; c < cols; c++) { const n = sample.filter(r => /^https?:\/\//i.test(String(r[c] || '').trim())).length; if (n > bestN) { bestN = n; best = c; } }
+    iUrl = best;
+  }
+  const items = [];
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i];
+    const raw = String(r[iName] || '').trim();
+    if (!raw) continue;
+    const urlRaw = iUrl >= 0 ? String(r[iUrl] || '').trim() : '';
+    const sizeGb = iSize >= 0 ? parseFloat(String(r[iSize] || '').replace(',', '.')) || 0 : 0;
+    const cl = impCleanTitle(raw);
+    const yCol = iYear >= 0 ? parseInt(r[iYear]) || 0 : 0;
+    items.push({
+      raw, title: cl.title || raw, year: yCol || cl.year, size: sizeGb,
+      director: iDir >= 0 ? String(r[iDir] || '').trim() : '',
+      url: safeUrl(urlRaw) ? urlRaw : '',
+      quality: impGuessQuality(raw, sizeGb),
+      tm: null, conf: 'none', sel: false
+    });
+  }
+  return items;
+}
+async function impTmdbGet(url) {
+  try { const r = await fetch(url); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+}
+async function impSearch(title, year) {
+  const base = `https://api.themoviedb.org/3/search/movie?api_key=${TK}&language=en-US&query=${encodeURIComponent(title)}`;
+  let d = await impTmdbGet(base + (year ? '&year=' + year : ''));
+  let res = (d && d.results) || [];
+  if (!res.length && year) { d = await impTmdbGet(base); res = (d && d.results) || []; }
+  return res;
+}
+function impPick(res, title, year) {
+  if (!res.length) return { tm: null, conf: 'none' };
+  const nt = normSearch(title);
+  const scored = res.slice(0, 8).map(r => {
+    const ry = parseInt((r.release_date || '').slice(0, 4)) || 0;
+    const tOk = [r.title, r.original_title].some(x => normSearch(x || '') === nt);
+    const yd = year && ry ? Math.abs(ry - year) : 9;
+    return { r, tOk, yd, score: (tOk ? 10 : 0) + (yd === 0 ? 5 : yd === 1 ? 3 : 0) + Math.min(1, (r.popularity || 0) / 100) };
+  }).sort((a, b) => b.score - a.score);
+  const b = scored[0];
+  let conf;
+  if (b.tOk && (b.yd <= 1 || !year)) conf = 'ok';
+  else if (b.yd === 0 || (b.tOk && b.yd <= 2)) conf = 'check';
+  else conf = 'low';
+  return { tm: b.r, conf };
+}
+async function impAnalyze(items) {
+  impRows = items; impBusy = true;
+  renderImportSheet();
+  let done = 0;
+  const worker = async () => {
+    while (true) {
+      const i = done++;
+      if (i >= impRows.length) return;
+      const r = impRows[i];
+      const res = await impSearch(r.title, r.year);
+      const p = impPick(res, r.title, r.year);
+      r.tm = p.tm; r.conf = p.conf; r.sel = p.conf === 'ok' || p.conf === 'check';
+      if (i % 5 === 0) renderImportSheet(`Recherche TMDB… ${Math.min(i + 1, impRows.length)}/${impRows.length}`);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  impBusy = false;
+  renderImportSheet();
+}
+function impLoadFile(input) {
+  const f = input.files && input.files[0];
+  input.value = '';
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => impStart(String(rd.result || ''));
+  rd.readAsText(f);
+}
+function impStart(text) {
+  const items = impParseSheet(text);
+  if (!items.length) { alert('Aucune ligne de film trouvée. Vérifie que le fichier est bien le tableur exporté en CSV.'); return; }
+  impAnalyze(items);
+}
+function impStartPaste() {
+  impStart(document.getElementById('imp-paste').value);
+}
+function impToggle(i, v) { impRows[i].sel = v; renderImportSheet(); }
+function impToggleAll(v) { impRows.forEach(r => { r.sel = v && !!r.tm; }); renderImportSheet(); }
+function impSetQ(i, q) { impRows[i].quality = q; renderImportSheet(); }
+async function impSetId(i, val) {
+  const id = parseInt(String(val).replace(/\D/g, ''));
+  const r = impRows[i];
+  if (!id) return;
+  const d = await impTmdbGet(`https://api.themoviedb.org/3/movie/${id}?api_key=${TK}&language=en-US`);
+  if (!d || !d.id) { alert('Film TMDB introuvable pour cet ID.'); return; }
+  r.tm = d; r.conf = 'ok'; r.sel = true;
+  renderImportSheet();
+}
+// État par rapport à la bibliothèque : new | version (même film, autre qualité) | merge (même film+qualité, nouveau lien) | dupe (lien déjà là)
+function impExisting(r) {
+  if (!r.tm) return 'none';
+  const same = movies.filter(m => m.media_type !== 'tv' && m.media_type !== 'saga' && m.media_type !== 'collection' && m.tmdb_id && String(m.tmdb_id) === String(r.tm.id));
+  if (!same.length) return 'new';
+  const sameQ = same.find(m => m.quality === r.quality);
+  const hasUrl = m => r.url && ((m.links || []).some(l => l.url === r.url) || m.link === r.url);
+  if (same.some(hasUrl)) return 'dupe';
+  return sameQ ? 'merge' : 'version';
+}
+function renderImportSheet(progress) {
+  const body = document.getElementById('imp-body');
+  const sub = document.getElementById('imp-sub');
+  if (!body) return;
+  if (!impRows.length) {
+    sub.textContent = 'Ajoute en une fois les films et liens d\'un tableur';
+    body.innerHTML = `
+      <div class="wl-empty">1. Dans Google Sheets : <b>Fichier → Télécharger → Valeurs séparées par des virgules (.csv)</b>.<br>
+      2. Importe le fichier ici (ou colle le contenu du tableur dans la zone ci-dessous).<br>
+      3. Le site cherche chaque film sur TMDB, te montre un aperçu à vérifier, puis ajoute les films et leurs liens.<br>
+      Colonnes reconnues : nom du film (avec l'année et la qualité si présentes), année, lien, taille en Go, réalisateur.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-footer" style="color:#00e0a6;border-color:rgba(0,224,166,0.25)" onclick="document.getElementById('imp-file').click()">⬆ Choisir le fichier CSV</button>
+      </div>
+      <textarea id="imp-paste" class="imp-paste" placeholder="…ou colle ici les lignes copiées depuis le tableur"></textarea>
+      <button class="btn-footer" style="align-self:flex-start" onclick="impStartPaste()">Analyser le texte collé</button>`;
+    return;
+  }
+  const sel = impRows.filter(r => r.sel && r.tm);
+  const counts = { new: 0, version: 0, merge: 0, dupe: 0 };
+  sel.forEach(r => { const e = impExisting(r); if (counts[e] !== undefined) counts[e]++; });
+  const found = impRows.filter(r => r.tm).length;
+  sub.textContent = progress || `${impRows.length} lignes · ${found} trouvées sur TMDB · ${sel.length} sélectionnées`;
+  const Q = [['4kr', '4K Remux'], ['4kl', '4K Light'], ['1r', '1080p Remux'], ['1l', '1080p Light']];
+  const confTag = { ok: '<span class="imp-tag ok">✓ sûr</span>', check: '<span class="imp-tag chk">? à vérifier</span>', low: '<span class="imp-tag low">⚠ douteux</span>', none: '<span class="imp-tag none">✗ introuvable</span>' };
+  const exTag = { new: '<span class="imp-tag new">nouveau</span>', version: '<span class="imp-tag ver">autre version</span>', merge: '<span class="imp-tag ver">ajoute un lien</span>', dupe: '<span class="imp-tag dup">déjà présent</span>', none: '' };
+  const rowsHtml = impRows.map((r, i) => {
+    const ex = impExisting(r);
+    const tm = r.tm;
+    const ty = tm ? (tm.release_date || '').slice(0, 4) : '';
+    const poster = tm && tm.poster_path ? `<img class="imp-th" src="https://image.tmdb.org/t/p/w92${escapeHtml(tm.poster_path)}" alt="">` : '<div class="imp-th imp-th-empty"></div>';
+    return `<tr class="${r.sel ? '' : 'imp-off'}">
+      <td><input type="checkbox" ${r.sel ? 'checked' : ''} ${tm ? '' : 'disabled'} onchange="impToggle(${i},this.checked)"></td>
+      <td>${poster}</td>
+      <td class="imp-src"><b>${escapeHtml(r.raw)}</b><small>${escapeHtml(r.director)}${r.size ? ' · ' + r.size + ' Go' : ''}${r.url ? '' : ' · <span style="color:#f87171">sans lien</span>'}</small></td>
+      <td class="imp-match">${tm ? `<b>${escapeHtml(tm.title || '')}</b> <small>${ty}</small>` : '<small>—</small>'}
+        <input class="imp-id" placeholder="ID TMDB" value="${tm ? tm.id : ''}" onchange="impSetId(${i},this.value)" title="Colle ici l'ID TMDB pour corriger le film"></td>
+      <td><select class="imp-q" onchange="impSetQ(${i},this.value)">${Q.map(q => `<option value="${q[0]}" ${r.quality === q[0] ? 'selected' : ''}>${q[1]}</option>`).join('')}</select></td>
+      <td>${confTag[r.conf] || ''} ${exTag[ex] || ''}</td></tr>`;
+  }).join('');
+  body.innerHTML = `
+    <div class="wl-stats">
+      <div class="wl-stat"><b>${counts.new}</b>nouveaux films</div>
+      <div class="wl-stat"><b>${counts.version + counts.merge}</b>nouvelles versions / liens</div>
+      <div class="wl-stat"><b>${counts.dupe}</b>déjà présents (ignorés)</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-footer" style="background:#00e0a6;color:#04120d;border-color:#00e0a6" ${impBusy || !sel.length ? 'disabled' : ''} onclick="impRun()">Importer ${sel.length - counts.dupe} film(s)</button>
+      <button class="btn-footer" onclick="impToggleAll(true)">Tout cocher</button>
+      <button class="btn-footer" onclick="impToggleAll(false)">Tout décocher</button>
+      <button class="btn-footer" onclick="impRows=[];renderImportSheet()">Recommencer</button>
+    </div>
+    <div class="imp-scroll"><table class="imp-table"><thead><tr><th></th><th></th><th>Dans le tableur</th><th>Film TMDB trouvé</th><th>Qualité</th><th>État</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+}
+async function impRun() {
+  if (impBusy) return;
+  const todo = impRows.filter(r => r.sel && r.tm && impExisting(r) !== 'dupe');
+  if (!todo.length) { alert('Rien à importer.'); return; }
+  if (!confirm(`Ajouter ${todo.length} film(s) / lien(s) à la bibliothèque ?`)) return;
+  impBusy = true;
+  let ok = 0, merged = 0, fail = 0, n = 0;
+  for (const r of todo) {
+    n++;
+    ss('loading', `Import ${n}/${todo.length}…`);
+    renderImportSheet(`Import ${n}/${todo.length}…`);
+    const link = r.url ? [{ name: 'Archive.org', url: r.url }] : [];
+    const existing = movies.find(m => m.media_type !== 'tv' && m.media_type !== 'saga' && m.media_type !== 'collection' && m.tmdb_id && String(m.tmdb_id) === String(r.tm.id) && m.quality === r.quality);
+    try {
+      if (existing) {
+        const before = { links: existing.links, link: existing.link };
+        existing.links = [...(existing.links || (existing.link ? [{ name: '', url: existing.link }] : [])), ...link];
+        existing.link = existing.link || (link[0] && link[0].url) || '';
+        const done = await updMSilent(movies.indexOf(existing), existing);
+        if (!done) { existing.links = before.links; existing.link = before.link; throw new Error('maj'); }
+        merged++;
+      } else {
+        const d = await impTmdbGet(`https://api.themoviedb.org/3/movie/${r.tm.id}?api_key=${TK}&language=en-US`) || {};
+        const t = r.tm;
+        const obj = {
+          title: t.title || r.title, link: link[0] ? link[0].url : '', links: link, quality: r.quality,
+          poster: (t.poster_path || d.poster_path) ? `https://image.tmdb.org/t/p/w342${t.poster_path || d.poster_path}` : '',
+          release_date: t.release_date || d.release_date || '', popularity: t.popularity || d.popularity || 0,
+          vote_average: t.vote_average || d.vote_average || 0,
+          tags: Array.isArray(d.genres) ? d.genres.map(g => g.name).filter(Boolean) : [],
+          runtime: d.runtime || 0, tmdb_id: t.id, media_type: 'movie', person_role: ''
+        };
+        await addM(obj);
+        ok++;
+      }
+    } catch (e) { fail++; console.warn('Import échoué :', r.raw, e); }
+  }
+  impBusy = false;
+  ss('ok', 'Synchronisé');
+  render();
+  document.getElementById('imp-modal').style.display = 'none';
+  alert(`✅ ${ok} film(s) ajouté(s), ${merged} lien(s) ajouté(s) à des films existants.` + (fail ? `\n⚠️ ${fail} échec(s) (voir la console).` : ''));
 }
 
 function exportLetterboxd() {
