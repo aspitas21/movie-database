@@ -1,449 +1,368 @@
 {
-  "last_check": "14/12/2026 à 20:20",
-  "total_movies_scanned": 1479,
-  "unique_links_checked": 1014,
-  "dead_links_count": 48,
-  "affected_movies_count": 49,
+  "last_check": "21/12/2026 à 11:31",
+  "total_movies_scanned": 1460,
+  "unique_links_checked": 999,
+  "dead_links_count": 39,
+  "affected_movies_count": 40,
   "dead_movies": [
     {
-      "id": 4524,
-      "tmdb_id": 136315,
-      "title": "The Bear",
-      "poster": "https://image.tmdb.org/t/p/w342/eKfVzzEazSIjJMrw9ADa2x8ksLz.jpg",
+      "id": 5146,
+      "tmdb_id": 1104,
+      "title": "Mad Men",
+      "poster": "https://image.tmdb.org/t/p/w342/7v8iCNzKFpdlrCMcqCoJyn74Nsa.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/G2ENUYknnb4K",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
+    },
+    {
+      "id": 5156,
+      "tmdb_id": 6357,
+      "title": "The Twilight Zone",
+      "poster": "https://image.tmdb.org/t/p/w342/7uY4pCOxbEdv4M8jTE4uMPVoSIW.jpg",
       "quality": "1r",
-      "dead_url": "https://transfer.it/t/eaBCcs1zmRYI",
+      "dead_url": "https://transfer.it/t/l8bwoI1RhT6Q",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
+    },
+    {
+      "id": 5377,
+      "tmdb_id": 11,
+      "title": "Star Wars",
+      "poster": "https://image.tmdb.org/t/p/w342/fai0rspsNeJCS69wHNjOdWxcI7P.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/7Oy7PgoxyRYZ",
       "reason": "Expiré (nous ne trouvons pas ce transfert)"
     },
     {
-      "id": 4525,
-      "tmdb_id": 42733,
-      "title": "Love Meetings",
-      "poster": "https://image.tmdb.org/t/p/w342/olOuK4gkrYzgo7xJWR1EugZ2vdS.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/UweMkks3kThQ",
+      "id": 5378,
+      "tmdb_id": 11542,
+      "title": "Altered States",
+      "poster": "https://image.tmdb.org/t/p/w342/fsoaPN5SWYgZ4B7GG9nRNj33so.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/e7qBP15zgLyI",
       "reason": "Expiré (nous ne trouvons pas ce transfert)"
     },
     {
-      "id": 4874,
-      "tmdb_id": 1564614,
-      "title": "Leviticus",
-      "poster": "https://image.tmdb.org/t/p/w342/cu0XnXLzJGPeI0msCoJKgnEecKz.jpg",
+      "id": 5379,
+      "tmdb_id": 37227,
+      "title": "Of Unknown Origin",
+      "poster": "https://image.tmdb.org/t/p/w342/btZt9kQIhYTsgoitcYFUhkEUmMl.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/3brfLp5VnJab",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5380,
+      "tmdb_id": 12160,
+      "title": "Wyatt Earp",
+      "poster": "https://image.tmdb.org/t/p/w342/51LItgyecu2KMAtIchYogEykCIu.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/ivrUv94h0DbT",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5381,
+      "tmdb_id": 945961,
+      "title": "Alien: Romulus",
+      "poster": "https://image.tmdb.org/t/p/w342/2uSWRTtCG336nuBiG8jOTEUKSy8.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/wrcfiwgDhJyD",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5382,
+      "tmdb_id": 11519,
+      "title": "1941",
+      "poster": "https://image.tmdb.org/t/p/w342/52Bn5yC6IHQuVxPUza3Q6RZCZTu.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/bclvuooRkZbB",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5383,
+      "tmdb_id": 310131,
+      "title": "The Witch",
+      "poster": "https://image.tmdb.org/t/p/w342/zap5hpFCWSvdWSuPGAQyjUv2wAC.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/2YqVa55RFZRJ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5384,
+      "tmdb_id": 670292,
+      "title": "The Creator",
+      "poster": "https://image.tmdb.org/t/p/w342/3dSivDtOuyxLDxPH4v2tcNG1fP7.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/cLeVf8o3zRYJ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5385,
+      "tmdb_id": 628,
+      "title": "Interview with the Vampire",
+      "poster": "https://image.tmdb.org/t/p/w342/t7NU8IcmcNBrlunCxiycX9JV7Rp.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/tLMum94FHJBA",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5386,
+      "tmdb_id": 443791,
+      "title": "Underwater",
+      "poster": "https://image.tmdb.org/t/p/w342/gzlbb3yeVISpQ3REd3Ga1scWGTU.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/EBsEXtpXyJyT",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5408,
+      "tmdb_id": 396461,
+      "title": "Under the Silver Lake",
+      "poster": "https://image.tmdb.org/t/p/w342/cJ9aKlEgTLYtpYjNqin06YqJRUl.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/QOG8xIk10RTD",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5440,
+      "tmdb_id": 64349,
+      "title": "Serie Noire",
+      "poster": "https://image.tmdb.org/t/p/w342/1NUWLFB9QwwxCDHgdaYw8fcV84q.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/N5p9qfo1TRhJ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5441,
+      "tmdb_id": 124085,
+      "title": "Hyenas",
+      "poster": "https://image.tmdb.org/t/p/w342/or2P5W4SHTOYS40F2LifY8wm1e4.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/M6hibHx3UBBC",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5442,
+      "tmdb_id": 47244,
+      "title": "The Captive",
+      "poster": "https://image.tmdb.org/t/p/w342/h7M7jy1tzLR5Il0jZptEYw0ECnt.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/K79SfPoTmBCA",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5443,
+      "tmdb_id": null,
+      "title": "La Haine",
+      "poster": "https://image.tmdb.org/t/p/w342/hY4exng4s29RzDbtQInjx9MA3PZ.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/ee2wKbh1BLpB",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5444,
+      "tmdb_id": 24010,
+      "title": "Bus Stop",
+      "poster": "https://image.tmdb.org/t/p/w342/oXZiz5zIyynjQMJMBbXijS4434z.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/0j8jXagFwBYL",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5445,
+      "tmdb_id": 31743,
+      "title": "Hachiko",
+      "poster": "https://image.tmdb.org/t/p/w342/3g5oG4bQCC4sk9DkVQACK89fa7Y.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/TgHpqGghGLbY",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5446,
+      "tmdb_id": 54898,
+      "title": "The Green Ray",
+      "poster": "https://image.tmdb.org/t/p/w342/1E3pliSC7lXWw6zJhMvG6ba0UNX.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/DU69XV0xzB5Z",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5447,
+      "tmdb_id": 40723,
+      "title": "Trouble Every Day",
+      "poster": "https://image.tmdb.org/t/p/w342/jn4799m6uB5P6ZUarlnxvZEZDFp.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/321KCW51TBCR",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5448,
+      "tmdb_id": 5910,
+      "title": "Fireworks",
+      "poster": "https://image.tmdb.org/t/p/w342/bWIo1nDJnSyGJvVt8bRw8PHBqo4.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/MNa1uKgjSDiJ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5449,
+      "tmdb_id": 12150,
+      "title": "Sea of Love",
+      "poster": "https://image.tmdb.org/t/p/w342/vJ88WmJ12eAK9CRb3cggn9CJthH.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/DkogaKhD3JhJ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5450,
+      "tmdb_id": 41951,
+      "title": "Chocolat",
+      "poster": "https://image.tmdb.org/t/p/w342/opJnIodpg8HPu9UiNXkKX8UXFsw.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/L8dCfOoFkTRB",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5451,
+      "tmdb_id": 837,
+      "title": "Videodrome",
+      "poster": "https://image.tmdb.org/t/p/w342/qqqkiZSU9EBGZ1KiDmfn07S7qvv.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/To2TzK53XZja",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5452,
+      "tmdb_id": 25673,
+      "title": "A Place in the Sun",
+      "poster": "https://image.tmdb.org/t/p/w342/tkaFbPy8kEQ06xggPqhdiGJuVA4.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/kuOlia5BARTZ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5453,
+      "tmdb_id": 88,
+      "title": "Dirty Dancing",
+      "poster": "https://image.tmdb.org/t/p/w342/9Jw6jys7q9gjzVX5zm1z0gC8gY9.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/cxDnvehRxLhR",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5454,
+      "tmdb_id": 12539,
+      "title": "The Black Tulip",
+      "poster": "https://image.tmdb.org/t/p/w342/fYaIoQrEEz2fnJcY3KAzBsPwvF4.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/qgxsmU83TJxC",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5455,
+      "tmdb_id": 769,
+      "title": "GoodFellas",
+      "poster": "https://image.tmdb.org/t/p/w342/9OkCLM73MIU2CrKZbqiT8Ln1wY2.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/S6rmLP5jRTDQ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5456,
+      "tmdb_id": 89065,
+      "title": "Beautiful City",
+      "poster": "https://image.tmdb.org/t/p/w342/8NXGJn5NafFNI3DHH1uTXZsefrW.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/SZSaqGwT3RyJ",
+      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+    },
+    {
+      "id": 5655,
+      "tmdb_id": 2269,
+      "title": "Day Watch",
+      "poster": "https://image.tmdb.org/t/p/w342/c99EkthlyDtdVh0xTaKsk9PRDg1.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/dSBJF7pTQJCL",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
+    },
+    {
+      "id": 5657,
+      "tmdb_id": 599,
+      "title": "Sunset Boulevard",
+      "poster": "https://image.tmdb.org/t/p/w342/zt8aQ6ksqK6p1AopC5zVTDS9pKT.jpg",
+      "quality": "4kr",
+      "dead_url": "https://transfer.it/t/nC4MdV4xBbSK",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
+    },
+    {
+      "id": 5658,
+      "tmdb_id": 453755,
+      "title": "Arctic",
+      "poster": "https://image.tmdb.org/t/p/w342/w9GVlRteCgY103DN8CdFik3HUhO.jpg",
+      "quality": "1r",
+      "dead_url": "https://transfer.it/t/I4shM2hTVboC",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
+    },
+    {
+      "id": 5659,
+      "tmdb_id": 14412,
+      "title": "Body Heat",
+      "poster": "https://image.tmdb.org/t/p/w342/5LipPcaW1J9IjAP7TOTesw8OcMS.jpg",
       "quality": "1l",
-      "dead_url": "https://gofile.io/d/VKlWFP",
-      "reason": "Expiré (this content does not exist)"
+      "dead_url": "https://transfer.it/t/j54PR3oF0LbD",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
     },
     {
-      "id": 5121,
-      "tmdb_id": 155,
-      "title": "The Dark Knight",
-      "poster": "https://image.tmdb.org/t/p/w342/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-      "quality": "4kl",
-      "dead_url": "https://gofile.io/d/seifMbzx",
-      "reason": "Expiré (this content does not exist)"
-    },
-    {
-      "id": 5122,
-      "tmdb_id": 49026,
-      "title": "The Dark Knight Rises",
-      "poster": "https://image.tmdb.org/t/p/w342/hr0L2aueqlP2BYUblTTjmtn0hw4.jpg",
-      "quality": "4kl",
-      "dead_url": "https://gofile.io/d/seifMbzx",
-      "reason": "Expiré (this content does not exist)"
-    },
-    {
-      "id": 5363,
-      "tmdb_id": 5876,
-      "title": "The Mist",
-      "poster": "https://image.tmdb.org/t/p/w342/c4UgUKZjM0Qzy5t4hAXSOFHYsnb.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/m3dX6yh1gB6C",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5364,
-      "tmdb_id": 10726,
-      "title": "American Psycho II: All American Girl",
-      "poster": "https://image.tmdb.org/t/p/w342/mYBvrIV78mckZGdT5gpHtXOKVc2.jpg",
+      "id": 5660,
+      "tmdb_id": 33214,
+      "title": "Bad Timing",
+      "poster": "https://image.tmdb.org/t/p/w342/raLS93dykOabizFuguWZ9KeCKAS.jpg",
       "quality": "1l",
-      "dead_url": "https://transfer.it/t/fvKRCbxX3JSb",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+      "dead_url": "https://transfer.it/t/lIBEPapTzD4S",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
     },
     {
-      "id": 5365,
-      "tmdb_id": 9707,
-      "title": "Bubba Ho-tep",
-      "poster": "https://image.tmdb.org/t/p/w342/pKQBit5ZV7GEOTiMBSYC6xBn86K.jpg",
+      "id": 5794,
+      "tmdb_id": 438631,
+      "title": "Dune",
+      "poster": "https://image.tmdb.org/t/p/w342/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
       "quality": "4kr",
-      "dead_url": "https://transfer.it/t/1P5bjzxBSTAC",
+      "dead_url": "https://transfer.it/t/BjzZ6FVWXJjS",
       "reason": "Expiré (nous ne trouvons pas ce transfert)"
     },
     {
-      "id": 5366,
-      "tmdb_id": 6844,
-      "title": "The Ten Commandments",
-      "poster": "https://image.tmdb.org/t/p/w342/3Ei59AR64x6dMZfWobPCkZjbqTL.jpg",
+      "id": 5795,
+      "tmdb_id": 693134,
+      "title": "Dune: Part Two",
+      "poster": "https://image.tmdb.org/t/p/w342/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
       "quality": "4kr",
-      "dead_url": "https://transfer.it/t/jkRcaq5jTLRY",
+      "dead_url": "https://transfer.it/t/BjzZ6FVWXJjS",
       "reason": "Expiré (nous ne trouvons pas ce transfert)"
     },
     {
-      "id": 5367,
-      "tmdb_id": 11335,
-      "title": "Popeye",
-      "poster": "https://image.tmdb.org/t/p/w342/hCCp4pESgYY6uTFARYf4UYV1BdU.jpg",
+      "id": 5809,
+      "tmdb_id": 1233413,
+      "title": "Sinners",
+      "poster": "https://image.tmdb.org/t/p/w342/fWPgbnt2LSqkQ6cdQc0SZN9CpLm.jpg",
       "quality": "4kr",
-      "dead_url": "https://transfer.it/t/CzotHTh30TaY",
+      "dead_url": "https://transfer.it/t/QwAKqB8yAJrC",
       "reason": "Expiré (nous ne trouvons pas ce transfert)"
     },
     {
-      "id": 5368,
-      "tmdb_id": 685274,
-      "title": "Mobile Suit Gundam Hathaway",
-      "poster": "https://image.tmdb.org/t/p/w342/6gw8onh4FKsruBA7Oouv01EFxzn.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/NASTRqgHwbAR",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5369,
-      "tmdb_id": 106871,
-      "title": "Long Way Up",
-      "poster": "https://image.tmdb.org/t/p/w342/x1N98hlHmihNAsCOVL9ipgJnWIN.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/qnSeEjgFDB5S",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5370,
-      "tmdb_id": 5876,
-      "title": "The Mist",
-      "poster": "https://image.tmdb.org/t/p/w342/c4UgUKZjM0Qzy5t4hAXSOFHYsnb.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/2UD2y1xBGJLD",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5371,
-      "tmdb_id": 221,
-      "title": "Rebel Without a Cause",
-      "poster": "https://image.tmdb.org/t/p/w342/yHStsC8rRRfIjqRN38BQsLh6S7k.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/Oh3hDg4nUZab",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5372,
-      "tmdb_id": 275,
-      "title": "Fargo",
-      "poster": "https://image.tmdb.org/t/p/w342/rt7cpEr1uP6RTZykBFhBTcRaKvG.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/IZWhGo4XiDpY",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5373,
-      "tmdb_id": 4107,
-      "title": "Bloody Sunday",
-      "poster": "https://image.tmdb.org/t/p/w342/oqdQMDJucR7R0ol0LFvzmqcDyEb.jpg",
+      "id": 5960,
+      "tmdb_id": 108433,
+      "title": "A New Love in Tokyo",
+      "poster": "https://image.tmdb.org/t/p/w342/sdZKKwjBbk7Cnk6cqGgXuOedCgs.jpg",
       "quality": "1r",
-      "dead_url": "https://transfer.it/t/taWAb3xhWJSR",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
+      "dead_url": "https://transfer.it/t/tiU4TY90yKLZ",
+      "reason": "Transfert introuvable (caractéristiques comparer se connecter avec mega)"
     },
     {
-      "id": 5374,
-      "tmdb_id": 389,
-      "title": "12 Angry Men",
-      "poster": "https://image.tmdb.org/t/p/w342/zhG3vKWyDRaZYoaww1UVAi29T9h.jpg",
+      "id": 5968,
+      "tmdb_id": 157336,
+      "title": "Interstellar",
+      "poster": "https://image.tmdb.org/t/p/w342/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
       "quality": "4kr",
-      "dead_url": "https://transfer.it/t/U8zOcroBlTgA",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5375,
-      "tmdb_id": 27277,
-      "title": "The War Wagon",
-      "poster": "https://image.tmdb.org/t/p/w342/wGSv9mfHocleVwH4Q8d38SkwQP.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/rR8kS35XCZqS",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5376,
-      "tmdb_id": 8321,
-      "title": "In Bruges",
-      "poster": "https://image.tmdb.org/t/p/w342/vz3Vd6nfq9YZrVvyYx5RHFaYKV3.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/DYVRKkpR1DAQ",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5404,
-      "tmdb_id": 108634,
-      "title": "Typhoon Club",
-      "poster": "https://image.tmdb.org/t/p/w342/jsvWuaYE1l30qR62RQA4VN98HOi.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/z7TciM1TlTYS",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5405,
-      "tmdb_id": 115786,
-      "title": "The Friends",
-      "poster": "https://image.tmdb.org/t/p/w342/70K0yVXeenU1Ukan4AZ5TuevL3p.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/G4hY3dtzCB5J",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5406,
-      "tmdb_id": 57361,
-      "title": "The Yellow Sea",
-      "poster": "https://image.tmdb.org/t/p/w342/yPJMDxam5HP0DAc1rMk0aNRpSc5.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/Lvgb7UkBlBgb",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5407,
-      "tmdb_id": 13855,
-      "title": "The Chaser",
-      "poster": "https://image.tmdb.org/t/p/w342/hy49xJiKN1nakkN1ZmKuOf6vQYR.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/Rl31vFklFRRD",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5421,
-      "tmdb_id": 63230,
-      "title": "We Won't Grow Old Together",
-      "poster": "https://image.tmdb.org/t/p/w342/bwGa43RE2AaBMpoU2Jdlj08rK7.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/MpTSrZ9hkRyB",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5422,
-      "tmdb_id": 6114,
-      "title": "Bram Stoker's Dracula",
-      "poster": "https://image.tmdb.org/t/p/w342/wpRrdm6g8zWtJnzVqME5QwSKkn7.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/biCgjLo3AbRI",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5423,
-      "tmdb_id": 115788,
-      "title": "Love Hotel",
-      "poster": "https://image.tmdb.org/t/p/w342/bFkf5tZMnxxUoL6iwYVcEsohcbf.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/pTJqbLgj2brK",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5424,
-      "tmdb_id": 701387,
-      "title": "Bugonia",
-      "poster": "https://image.tmdb.org/t/p/w342/rSdOua3wKMEaFWDcKAYWRjXQWOt.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/HXPoKUlFlLoK",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5425,
-      "tmdb_id": 9343,
-      "title": "Fitzcarraldo",
-      "poster": "https://image.tmdb.org/t/p/w342/oBCnYEKcg1rMhr5JjDnrRpilvDd.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/fZOkCN9lQbyT",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5426,
-      "tmdb_id": 300,
-      "title": "The Science of Sleep",
-      "poster": "https://image.tmdb.org/t/p/w342/8bummqwU6MV65ZJvNtKx8Y3NIEk.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/Ki1hjfpxmLrY",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5427,
-      "tmdb_id": 85268,
-      "title": "Cleopatra Wong",
-      "poster": "https://image.tmdb.org/t/p/w342/KtYwjgUMeDYRH5CJ8KCiPuxJnZ.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/fO3Q2BkhBLbQ",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5428,
-      "tmdb_id": 24748,
-      "title": "Hud",
-      "poster": "https://image.tmdb.org/t/p/w342/A168bF52vmAIGkC2Qafj7M2EmaE.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/5eEOrC412TCT",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5429,
-      "tmdb_id": 179538,
-      "title": "Witching & Bitching",
-      "poster": "https://image.tmdb.org/t/p/w342/u7w6vghlbz8xDUZRayOXma3Ax96.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/71hombhXXTjK",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5430,
-      "tmdb_id": 38,
-      "title": "Eternal Sunshine of the Spotless Mind",
-      "poster": "https://image.tmdb.org/t/p/w342/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/2DQazPpXjLwD",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5431,
-      "tmdb_id": 925,
-      "title": "Do the Right Thing",
-      "poster": "https://image.tmdb.org/t/p/w342/63rmSDPahrH7C1gEFYzRuIBAN9W.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/g0KMCfg3XLAB",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5432,
-      "tmdb_id": 299340,
-      "title": "The Valdemar Legacy II: The Forbidden Shadow",
-      "poster": "https://image.tmdb.org/t/p/w342/gtOp0QjMyjcLgX0pQYs0KQuF2Oj.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/GrUlbPhTUTTa",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5433,
-      "tmdb_id": 11347,
-      "title": "The Lair of the White Worm",
-      "poster": "https://image.tmdb.org/t/p/w342/mHY7MwqrsCJNEAPt6K5PcNXmAfL.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/7v7h3M1VGbbT",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5434,
-      "tmdb_id": 859,
-      "title": "Dangerous Liaisons",
-      "poster": "https://image.tmdb.org/t/p/w342/7etDozwd9Pf5oCcyo4h1Hki6U13.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/0b8Qid9VmboY",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5435,
-      "tmdb_id": 8871,
-      "title": "How the Grinch Stole Christmas",
-      "poster": "https://image.tmdb.org/t/p/w342/1WZbbPApEivA421gCOluuzMMKCk.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/FSTViE91iJaL",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5436,
-      "tmdb_id": 42987,
-      "title": "The Servant",
-      "poster": "https://image.tmdb.org/t/p/w342/pRa4og93BeOoMCt6oWuPCwu5Coo.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/XFZzfJ1F0Bqb",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5437,
-      "tmdb_id": 152601,
-      "title": "Her",
-      "poster": "https://image.tmdb.org/t/p/w342/eCOtqtfvn7mxGl6nfmq4b1exJRc.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/67drLfo1kJRD",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5438,
-      "tmdb_id": 20847,
-      "title": "The Needle",
-      "poster": "https://image.tmdb.org/t/p/w342/jY89jWUNT53D854qY4J7T6RsywL.jpg",
-      "quality": "1r",
-      "dead_url": "https://transfer.it/t/EvHZ3Q1BULyB",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5439,
-      "tmdb_id": 819,
-      "title": "Sleepers",
-      "poster": "https://image.tmdb.org/t/p/w342/yUpiEk2EojS9ZEXb3nIQonQCYYF.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/8hnPXK4DlRbK",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5732,
-      "tmdb_id": 335984,
-      "title": "Blade Runner 2049",
-      "poster": "https://image.tmdb.org/t/p/w342/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/FTCyPzxiVK7T",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5736,
-      "tmdb_id": 6466,
-      "title": "Freddy vs. Jason",
-      "poster": "https://image.tmdb.org/t/p/w342/ffoBCQ7y63Tvo48HsJqr1XOiqiV.jpg",
-      "quality": "1l",
-      "dead_url": "https://transfer.it/t/BIWHWuxTkBpD",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5740,
-      "tmdb_id": 1422,
-      "title": "The Departed",
-      "poster": "https://image.tmdb.org/t/p/w342/nT97ifVT2J1yMQmeq20Qblg61T.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/ryuaym4HALpa",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5954,
-      "tmdb_id": 1064213,
-      "title": "Anora",
-      "poster": "https://image.tmdb.org/t/p/w342/cgXk2tNYhJZLXdBDO5DidAVzQ82.jpg",
-      "quality": "4kl",
-      "dead_url": "https://transfer.it/t/OyYYM6JG3TqC",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5955,
-      "tmdb_id": 770,
-      "title": "Gone with the Wind",
-      "poster": "https://image.tmdb.org/t/p/w342/lNz2Ow0wGCAvzckW7EOjE03KcYv.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/AzLAXXh3gaqL",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5956,
-      "tmdb_id": 984,
-      "title": "Dirty Harry",
-      "poster": "https://image.tmdb.org/t/p/w342/scl2JDHzYoIEs5xyYy5ITCfyY0G.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/Sp6cnlJWDJjB",
-      "reason": "Expiré (nous ne trouvons pas ce transfert)"
-    },
-    {
-      "id": 5957,
-      "tmdb_id": 345,
-      "title": "Eyes Wide Shut",
-      "poster": "https://image.tmdb.org/t/p/w342/knEIz1eNGl5MQDbrEAVWA7iRqF9.jpg",
-      "quality": "4kr",
-      "dead_url": "https://transfer.it/t/LhoGW1ggVKgQ",
+      "dead_url": "https://transfer.it/t/YfHqubpXhZQD",
       "reason": "Expiré (nous ne trouvons pas ce transfert)"
     }
   ]
