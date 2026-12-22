@@ -1733,7 +1733,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
     </button>
   </div>
 </footer>
-<div class="ver-tag">CinéVault v5.8</div>
+<div class="ver-tag">CinéVault v5.9</div>
 
 <!-- ═══ FILMOGRAPHIE MODAL (ACTORS STANDALONE) ═══ -->
 <div class="mbg" id="fmod">
@@ -1849,7 +1849,14 @@ body:not(.is-admin) .admin-tool { display: none !important; }
       <div id="saga-link-picker" class="link-picker-wrap" style="margin-bottom:10px;">
         <div class="link-picker-none">Aucun lien ajouté. Ajoute d'abord des liens dans le champ "Lien(s)" ci-dessus.</div>
       </div>
-      <button type="button" id="loadSagaFilmsBtn" class="sbtn" style="width:100%;margin-bottom:10px;">🎬 Charger les films de la saga</button>
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:stretch;">
+        <select id="saga-sort" class="filmo-sort" onchange="onSagaSortChange(this.value)" title="Ordre d'affichage des films de la saga">
+          <option value="chrono">Ordre chronologique</option>
+          <option value="recent">Du plus récent au plus ancien</option>
+          <option value="alpha">Ordre alphabétique</option>
+        </select>
+        <button type="button" id="loadSagaFilmsBtn" class="sbtn" style="flex:1;">🎬 Charger les films de la saga</button>
+      </div>
       <div id="saga-filmography-list" class="filmography-list"></div>
       <button type="button" id="importSelectedSagaFilmsBtn" class="btn-import-selected">⬇ Importer les films sélectionnés</button>
     </div>
@@ -3183,6 +3190,22 @@ const FILMO_SORT_LABEL = { recent: 'du plus récent au plus ancien', chrono: 'pa
 function syncFilmoSortSelects() {
   const v = filmoSortMode();
   ['filmo-sort', 'filmo-sort2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = v; });
+  const sg = document.getElementById('saga-sort');
+  if (sg) sg.value = sagaSortMode();
+}
+// Ordre des films d'une saga (par défaut : chronologique, du premier au dernier film)
+function sagaSortMode() {
+  try { const v = localStorage.getItem('cv_saga_sort'); if (v === 'chrono' || v === 'alpha' || v === 'recent') return v; } catch (e) {}
+  return 'chrono';
+}
+function onSagaSortChange(mode) {
+  try { localStorage.setItem('cv_saga_sort', mode); } catch (e) {}
+  syncFilmoSortSelects();
+  if (!currentSagaFilmography.length) return;
+  sortMoviesBy(currentSagaFilmography, it => it.movie, mode);
+  renderSagaFilmographyList();
+  const st = document.getElementById('status');
+  if (st) st.textContent = `${currentSagaFilmography.length} films — triés ${FILMO_SORT_LABEL[mode]}.`;
 }
 function onFilmoSortChange(mode) {
   try { localStorage.setItem('cv_filmo_sort', mode); } catch (e) {}
@@ -3474,6 +3497,7 @@ async function loadFilmographyForSaga() {
         selected: false,
         quality: '1l'
       }));
+      sortMoviesBy(currentSagaFilmography, it => it.movie, sagaSortMode());
       renderSagaFilmographyList();
       st.textContent = `${currentSagaFilmography.length} entrée(s) trouvée(s) sur AniList.`;
       refreshSagaLinkPicker();
@@ -3491,11 +3515,10 @@ async function loadFilmographyForSaga() {
     const res  = await fetch(`https://api.themoviedb.org/3/collection/${sagaId}?api_key=${TK}&language=en-US`);
     const data = await res.json();
     const parts = (data.parts || []).filter(p => p.poster_path);
-    parts.sort((a,b) => (a.release_date||'').localeCompare(b.release_date||''));
     if (!parts.length) { st.textContent = 'Aucun film trouvé dans cette saga.'; return; }
-    currentSagaFilmography = parts.map(movie => ({ movie, selected: false, quality: '1l' }));
+    currentSagaFilmography = sortMoviesBy(parts.map(movie => ({ movie, selected: false, quality: '1l' })), it => it.movie, sagaSortMode());
     renderSagaFilmographyList();
-    st.textContent = `${parts.length} films trouvés.`;
+    st.textContent = `${parts.length} films trouvés — triés ${FILMO_SORT_LABEL[sagaSortMode()]}.`;
     refreshSagaLinkPicker();
   } catch(e) {
     st.textContent = 'Erreur lors du chargement.';
