@@ -623,6 +623,8 @@ header {
 
 .ver-tag { text-align: center; font-size: 10px; letter-spacing: .08em; color: rgba(255,255,255,0.22); padding: 10px 0 14px; }
 
+.filmo-sort { background: rgba(255,255,255,0.05); border: 1px solid var(--border2); border-radius: 8px; color: var(--text); padding: 6px 8px; font-size: 12px; font-family: inherit; }
+
 /* Import tableur */
 .imp-paste { width: 100%; min-height: 90px; background: rgba(255,255,255,0.04); border: 1px solid var(--border2); border-radius: 10px; color: var(--text); padding: 10px; font-size: 12px; font-family: inherit; resize: vertical; }
 .imp-scroll { overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
@@ -1731,7 +1733,7 @@ body:not(.is-admin) .admin-tool { display: none !important; }
     </button>
   </div>
 </footer>
-<div class="ver-tag">CinéVault v5.7</div>
+<div class="ver-tag">CinéVault v5.8</div>
 
 <!-- ═══ FILMOGRAPHIE MODAL (ACTORS STANDALONE) ═══ -->
 <div class="mbg" id="fmod">
@@ -1758,6 +1760,11 @@ body:not(.is-admin) .admin-tool { display: none !important; }
       <span class="fmod-count" id="filmo-count"><strong>0</strong> sélectionnés</span>
       <button class="fmod-btn" onclick="filmoToggleAll()">Tout sélectionner</button>
       <button class="fmod-btn" onclick="filmoDeselectExisting()" style="color:#fbbf24;border-color:rgba(251,191,36,0.25)">Décocher existants</button>
+      <select id="filmo-sort2" class="filmo-sort" onchange="onFilmoSortChange(this.value)" title="Ordre d'affichage">
+        <option value="recent">Plus récent → plus ancien</option>
+        <option value="chrono">Chronologique</option>
+        <option value="alpha">Alphabétique</option>
+      </select>
     </div>
     <div id="filmo-grid" class="fmod-grid"></div>
     <div class="modal-actions" style="margin-top:1.2rem">
@@ -1850,12 +1857,19 @@ body:not(.is-admin) .admin-tool { display: none !important; }
     <!-- COLLECTION section -->
     <div id="collection-filmography-section" style="display:none;" class="field">
       <div class="collection-import-hint">
-        💡 Les liens ajoutés ci-dessus seront proposés à l'import. Tu pourras choisir lequel attacher à chaque film.
+        💡 Le lien que tu ajoutes ci-dessus sera attaché à chaque film importé.
       </div>
       <div id="collection-link-picker" class="link-picker-wrap" style="margin-bottom:10px;">
         <div class="link-picker-none">Aucun lien ajouté. Ajoute d'abord des liens dans le champ "Lien(s)" ci-dessus.</div>
       </div>
-      <button type="button" id="loadFilmographyBtn" class="sbtn" style="width:100%;margin-bottom:10px;">🎭 Charger la filmographie</button>
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:stretch;">
+        <select id="filmo-sort" class="filmo-sort" onchange="onFilmoSortChange(this.value)" title="Ordre d'affichage de la filmographie">
+          <option value="recent">Du plus récent au plus ancien</option>
+          <option value="chrono">Ordre chronologique</option>
+          <option value="alpha">Ordre alphabétique</option>
+        </select>
+        <button type="button" id="loadFilmographyBtn" class="sbtn" style="flex:1;">🎭 Charger la filmographie</button>
+      </div>
       <div id="filmography-list" class="filmography-list"></div>
       <button type="button" id="importSelectedFilmsBtn" class="btn-import-selected">⬇ Importer les films sélectionnés</button>
     </div>
@@ -3139,12 +3153,51 @@ async function loadFilmographyForCollection() {
     cast.sort((a,b) => (b.release_date||'').localeCompare(a.release_date||''));
     cast = cast.slice(0, 200);
 
-    currentFilmography = cast.map(movie => ({ movie, selected: false, quality: '1l' }));
+    currentFilmography = sortMoviesBy(cast.map(movie => ({ movie, selected: false, quality: '1l' })), it => it.movie, filmoSortMode());
     renderFilmographyList();
     const roles = castMovies.length && crewMovies.length ? 'acteur + réalisateur/créateur' : crewMovies.length ? 'réalisateur/créateur' : 'acteur';
-    st.textContent = `${cast.length} films trouvés (${roles}) — triés du plus récent au plus ancien.`;
+    st.textContent = `${cast.length} films trouvés (${roles}) — triés ${FILMO_SORT_LABEL[filmoSortMode()]}.`;
   } catch(e) {
     st.textContent = 'Erreur lors du chargement.';
+  }
+}
+
+// ── Ordre d'affichage des filmographies (récent / chronologique / alphabétique) ──
+function filmoSortMode() {
+  try { const v = localStorage.getItem('cv_filmo_sort'); if (v === 'chrono' || v === 'alpha' || v === 'recent') return v; } catch (e) {}
+  return 'recent';
+}
+function sortMoviesBy(list, getMovie, mode) {
+  const date = x => (getMovie(x).release_date || '');
+  const title = x => normSearch(getMovie(x).title || getMovie(x).name || '');
+  list.sort((a, b) => {
+    const da = date(a), db = date(b);
+    if (mode === 'alpha') return title(a).localeCompare(title(b)) || da.localeCompare(db);
+    if (!da && db) return 1;            // sans date : toujours en fin de liste
+    if (da && !db) return -1;
+    return mode === 'chrono' ? da.localeCompare(db) : db.localeCompare(da);
+  });
+  return list;
+}
+const FILMO_SORT_LABEL = { recent: 'du plus récent au plus ancien', chrono: 'par ordre chronologique', alpha: 'par ordre alphabétique' };
+function syncFilmoSortSelects() {
+  const v = filmoSortMode();
+  ['filmo-sort', 'filmo-sort2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = v; });
+}
+function onFilmoSortChange(mode) {
+  try { localStorage.setItem('cv_filmo_sort', mode); } catch (e) {}
+  syncFilmoSortSelects();
+  if (currentFilmography.length) {
+    sortMoviesBy(currentFilmography, it => it.movie, mode);
+    renderFilmographyList();
+    const st = document.getElementById('status');
+    if (st) st.textContent = `${currentFilmography.length} films — triés ${FILMO_SORT_LABEL[mode]}.`;
+  }
+  if (filmoResults.length) {
+    const selIds = new Set([...filmoSel].map(i => filmoResults[i] && filmoResults[i].id));
+    sortMoviesBy(filmoResults, m => m, mode);
+    filmoSel = new Set(filmoResults.map((m, i) => i).filter(i => selIds.has(filmoResults[i].id)));
+    renderFilmoGrid();
   }
 }
 
@@ -3206,30 +3259,21 @@ cb.addEventListener('click', e => e.stopPropagation());
 function refreshCollectionLinkPicker() {
   const picker = document.getElementById('collection-link-picker');
   if (!picker) return;
-  const personName = document.getElementById('ititle').value.trim();
-  const personId   = meta.tmdb_id;
-
-  const autoLinks = personName ? [
-    { name: 'Letterboxd', url: `https://letterboxd.com/search/${encodeURIComponent(personName)}/` },
-    { name: 'Allociné',   url: `https://www.allocine.fr/rechercher/?q=${encodeURIComponent(personName)}` },
-    { name: 'TMDB',       url: personId ? `https://www.themoviedb.org/person/${personId}` : '' },
-    { name: 'Wikipedia',  url: `https://fr.wikipedia.org/wiki/${encodeURIComponent(personName)}` }
-  ].filter(l => l.url) : [];
-
-  const manualLinks = getLinks();
-  const allLinks = [...manualLinks, ...autoLinks];
+  // Uniquement les liens saisis à la main dans le champ « Lien(s) » (plus de Letterboxd / Allociné / TMDB / Wikipedia)
+  const allLinks = getLinks();
 
   if (!allLinks.length) {
-    picker.innerHTML = '<div class="link-picker-none">Recherche un acteur/réalisateur pour voir les liens disponibles.</div>';
+    picker.innerHTML = '<div class="link-picker-none">Aucun lien ajouté. Ajoute d\'abord ton lien dans le champ "Lien(s)" ci-dessus.</div>';
+    picker._allLinks = [];
     return;
   }
 
-  picker.innerHTML = '<div class="link-picker-label">Quel lien attacher à chaque film importé ?</div>'
+  picker.innerHTML = '<div class="link-picker-label">' + (allLinks.length > 1 ? 'Quel lien attacher à chaque film importé ?' : 'Lien attaché à chaque film importé :') + '</div>'
     + allLinks.map((l, i) => `
       <label class="link-picker-option">
         <input type="radio" name="col-link-pick" value="${i}" ${i===0?'checked':''}>
         <div>
-          <div class="link-picker-option-text">${escapeHtml(l.name)}</div>
+          <div class="link-picker-option-text">${escapeHtml(l.name || 'Lien')}</div>
           <div class="link-picker-option-url">${escapeHtml(l.url)}</div>
         </div>
       </label>`).join('');
@@ -3366,29 +3410,21 @@ async function loadSagaPosters() {
 function refreshSagaLinkPicker() {
   const picker = document.getElementById('saga-link-picker');
   if (!picker) return;
-  const sagaName = document.getElementById('ititle').value.trim();
-  const sagaId   = meta.tmdb_id;
-
-  const autoLinks = sagaName ? [
-    { name: 'Letterboxd', url: `https://letterboxd.com/search/${encodeURIComponent(sagaName)}/` },
-    { name: 'Allociné',   url: `https://www.allocine.fr/rechercher/?q=${encodeURIComponent(sagaName)}` },
-    { name: 'TMDB',       url: sagaId ? `https://www.themoviedb.org/collection/${sagaId}` : '' }
-  ].filter(l => l.url) : [];
-
-  const manualLinks = getLinks();
-  const allLinks = [...manualLinks, ...autoLinks];
+  // Uniquement les liens saisis à la main dans le champ « Lien(s) » (plus de Letterboxd / Allociné / TMDB / Wikipedia)
+  const allLinks = getLinks();
 
   if (!allLinks.length) {
-    picker.innerHTML = '<div class="link-picker-none">Recherche une saga pour voir les liens disponibles.</div>';
+    picker.innerHTML = '<div class="link-picker-none">Aucun lien ajouté. Ajoute d\'abord ton lien dans le champ "Lien(s)" ci-dessus.</div>';
+    picker._allLinks = [];
     return;
   }
 
-  picker.innerHTML = '<div class="link-picker-label">Quel lien attacher à chaque film importé ?</div>'
+  picker.innerHTML = '<div class="link-picker-label">' + (allLinks.length > 1 ? 'Quel lien attacher à chaque film importé ?' : 'Lien attaché à chaque film importé :') + '</div>'
     + allLinks.map((l, i) => `
       <label class="link-picker-option">
         <input type="radio" name="saga-link-pick" value="${i}" ${i===0?'checked':''}>
         <div>
-          <div class="link-picker-option-text">${escapeHtml(l.name)}</div>
+          <div class="link-picker-option-text">${escapeHtml(l.name || 'Lien')}</div>
           <div class="link-picker-option-url">${escapeHtml(l.url)}</div>
         </div>
       </label>`).join('');
@@ -4612,6 +4648,7 @@ async function loadFilmo(personId, name, dept) {
     cast.sort((a,b) => (b.release_date||'').localeCompare(a.release_date||''));
     cast = cast.slice(0, 200);
     if (!cast.length) { st.textContent = 'Aucun film trouvé.'; return; }
+    sortMoviesBy(cast, m => m, filmoSortMode());
     filmoResults = cast;
     filmoSel = new Set(cast.map((_,i) => i).filter(i => !movies.some(m => m.tmdb_id === cast[i].id)));
     st.textContent = `${cast.length} films trouvés pour ${name}`;
@@ -5566,6 +5603,7 @@ async function deleteMovieRemote(m) {
 
 restoreSession();
 loadWatchlist();
+syncFilmoSortSelects();
 applyAdminMode();
 load();
 
